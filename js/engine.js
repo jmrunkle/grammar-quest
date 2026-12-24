@@ -303,7 +303,7 @@ export function renderSortDrill(
             ${speakBtn}
           </div>
 
-          <div class="sort-buckets" role="group" aria-label="Choose the right group">
+          <div class="sort-buckets" data-bucket-count="${buckets.length}" role="group" aria-label="Choose the right group">
             ${bucketMarkup}
           </div>
 

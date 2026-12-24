@@ -12,10 +12,12 @@
     "examples": ["into", "beside", "under", "between", "through"]
   },
   "sort": {
-    "prompt": "Is this word a preposition or an adverb?",
+    "prompt": "Which part of speech is this word?",
     "buckets": [
       { "id": "preposition", "label": "Preposition (links / where)" },
-      { "id": "adverb", "label": "Adverb (how / when)" }
+      { "id": "adverb", "label": "Adverb (how / when)" },
+      { "id": "verb", "label": "Verb (does / is)" },
+      { "id": "pronoun", "label": "Pronoun (stands in)" }
     ],
     "items": [
       {
@@ -50,14 +52,14 @@
         "hint": "'Always' tells WHEN something happens—it helps the verb, so it is an adverb."
       },
       {
-        "word": "softly",
-        "answer": "adverb",
-        "hint": "'Softly' tells HOW something is done, not where a noun is. That makes it an adverb."
+        "word": "sleeps",
+        "answer": "verb",
+        "hint": "'Sleeps' tells what someone does, so it is an action verb!"
       },
       {
-        "word": "soon",
-        "answer": "adverb",
-        "hint": "'Soon' tells WHEN without linking to a noun after it—so it is an adverb."
+        "word": "they",
+        "answer": "pronoun",
+        "hint": "'They' stands in for a group of people or things, so it is a pronoun!"
       }
     ]
   },

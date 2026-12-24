@@ -12,10 +12,12 @@
     "examples": ["quickly", "softly", "always", "soon", "here"]
   },
   "sort": {
-    "prompt": "Is this word an adverb or an adjective?",
+    "prompt": "Which part of speech is this word?",
     "buckets": [
       { "id": "adverb", "label": "Adverb (how / when / where)" },
-      { "id": "adjective", "label": "Adjective (describes noun)" }
+      { "id": "adjective", "label": "Adjective (describes noun)" },
+      { "id": "verb", "label": "Verb (does / is)" },
+      { "id": "noun", "label": "Noun (names)" }
     ],
     "items": [
       {
@@ -39,24 +41,24 @@
         "hint": "'Soon' tells WHEN an action will happen, so it is an adverb—not an adjective."
       },
       {
+        "word": "happy",
+        "answer": "adjective",
+        "hint": "'Happy' describes a person or animal (a noun), so it is an adjective!"
+      },
+      {
         "word": "tall",
         "answer": "adjective",
         "hint": "'Tall' describes a noun (like a tall tower), not an action. That makes it an adjective!"
       },
       {
-        "word": "gentle",
-        "answer": "adjective",
-        "hint": "'Gentle' tells what kind of noun someone is (like a gentle breeze), so it is an adjective."
+        "word": "sings",
+        "answer": "verb",
+        "hint": "'Sings' tells what a person or bird does—it is an action verb!"
       },
       {
-        "word": "happy",
-        "answer": "adjective",
-        "hint": "'Happy' describes a person or animal (a noun), so it is an adjective."
-      },
-      {
-        "word": "soft",
-        "answer": "adjective",
-        "hint": "'Soft' describes a thing (like a soft pillow). Notice how adding '-ly' makes 'softly' an adverb!"
+        "word": "river",
+        "answer": "noun",
+        "hint": "'River' names a place with flowing water, so it is a noun!"
       }
     ]
   },

@@ -12,10 +12,12 @@
     "examples": ["and", "but", "or", "because", "although"]
   },
   "sort": {
-    "prompt": "Is this word a conjunction or a preposition?",
+    "prompt": "Which part of speech is this word?",
     "buckets": [
       { "id": "conjunction", "label": "Conjunction (joins)" },
-      { "id": "preposition", "label": "Preposition (links / where)" }
+      { "id": "preposition", "label": "Preposition (links / where)" },
+      { "id": "pronoun", "label": "Pronoun (stands in)" },
+      { "id": "adverb", "label": "Adverb (how / when)" }
     ],
     "items": [
       {
@@ -44,20 +46,20 @@
         "hint": "'Into' shows direction and leads into a noun (like 'into the pond'). It is a preposition, not a joiner."
       },
       {
-        "word": "beside",
-        "answer": "preposition",
-        "hint": "'Beside' shows where something is next to a noun. That makes it a preposition."
-      },
-      {
         "word": "under",
         "answer": "preposition",
         "context": "The cat hid [under] the table.",
         "hint": "Good catch! 'Under' can sometimes be an adverb on its own, but here in 'under the table,' it links to 'the table' to show where—so it is a preposition!"
       },
       {
-        "word": "between",
-        "answer": "preposition",
-        "hint": "'Between' shows position with nouns after it. That makes it a preposition, not a conjunction."
+        "word": "she",
+        "answer": "pronoun",
+        "hint": "'She' stands in for a girl's or woman's name, so it is a pronoun!"
+      },
+      {
+        "word": "softly",
+        "answer": "adverb",
+        "hint": "'Softly' tells HOW an action happens—that makes it an adverb!"
       }
     ]
   },

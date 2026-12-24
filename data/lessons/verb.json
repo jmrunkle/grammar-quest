@@ -12,10 +12,11 @@
     "examples": ["sings", "grew", "sleeps", "is", "are"]
   },
   "sort": {
-    "prompt": "Is this word a verb or a noun?",
+    "prompt": "Which part of speech is this word?",
     "buckets": [
       { "id": "verb", "label": "Verb (does / is)" },
-      { "id": "noun", "label": "Noun (names)" }
+      { "id": "noun", "label": "Noun (names)" },
+      { "id": "adjective", "label": "Adjective (describes)" }
     ],
     "items": [
       {
@@ -24,15 +25,20 @@
         "hint": "'Sings' tells what a bird or person does! Action words are verbs."
       },
       {
-        "word": "puppy",
-        "answer": "noun",
-        "hint": "'Puppy' is the name of a young dog. Naming words are nouns, not verbs."
-      },
-      {
         "word": "swims",
         "answer": "verb",
         "context": "The duck [swims] across the pond.",
         "hint": "Good try! 'Swims' can occasionally be a noun (like 'two swims'), but here in 'The duck swims across the pond,' it tells what the duck does—so it is a verb!"
+      },
+      {
+        "word": "is",
+        "answer": "verb",
+        "hint": "'Is' may look tiny, but it is a quiet being verb! It tells that something is."
+      },
+      {
+        "word": "sleeps",
+        "answer": "verb",
+        "hint": "Even resting counts! 'Sleeps' tells what someone does, so it is a verb."
       },
       {
         "word": "fish",
@@ -41,25 +47,21 @@
         "hint": "Great thinking! 'Fish' CAN be a verb in another sentence (like 'he liked to fish'), so it's a double-duty word! Here in 'He ate the fish,' it names an animal—so in this sentence it is a noun."
       },
       {
-        "word": "is",
-        "answer": "verb",
-        "hint": "'Is' may look tiny, but it is a quiet being verb! It tells that something is."
-      },
-      {
-        "word": "child",
-        "answer": "noun",
-        "hint": "'Child' names a young person, so it is a noun."
-      },
-      {
-        "word": "sleeps",
-        "answer": "verb",
-        "hint": "Even resting counts! 'Sleeps' tells what the child does, so it is a verb."
-      },
-      {
         "word": "fire",
         "answer": "noun",
         "context": "Warm your hands by the [fire].",
         "hint": "Good catch! 'Fire' CAN be a verb in another sentence (like 'fire the cannon'), so it's a double-duty word! Here in 'by the fire,' it names a glowing thing—so in this sentence it is a noun."
+      },
+      {
+        "word": "tall",
+        "answer": "adjective",
+        "hint": "'Tall' describes what kind of tower or tree something is! Describing words are adjectives."
+      },
+      {
+        "word": "cold",
+        "answer": "adjective",
+        "context": "Drink the [cold] milk.",
+        "hint": "Smart catch! 'A cold' can be a noun when someone is sick, but here in 'cold milk' it describes what kind of milk—so in this sentence it is an adjective!"
       }
     ]
   },

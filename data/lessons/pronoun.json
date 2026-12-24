@@ -12,10 +12,12 @@
     "examples": ["he", "she", "they", "we", "it"]
   },
   "sort": {
-    "prompt": "Is this word a pronoun or a noun?",
+    "prompt": "Which part of speech is this word?",
     "buckets": [
       { "id": "pronoun", "label": "Pronoun (stands in)" },
-      { "id": "noun", "label": "Noun (names)" }
+      { "id": "noun", "label": "Noun (names)" },
+      { "id": "adjective", "label": "Adjective (describes)" },
+      { "id": "verb", "label": "Verb (does / is)" }
     ],
     "items": [
       {
@@ -49,14 +51,14 @@
         "hint": "'Kitten' names a baby cat. Because it gives the name itself, it is a noun."
       },
       {
-        "word": "river",
-        "answer": "noun",
-        "hint": "'River' names a place with flowing water—it is a noun, not a stand-in word."
+        "word": "gentle",
+        "answer": "adjective",
+        "hint": "'Gentle' describes what kind of noun someone is (like a gentle breeze)—that's an adjective!"
       },
       {
-        "word": "apple",
-        "answer": "noun",
-        "hint": "'Apple' is the name of a crunchy fruit, so it is a noun."
+        "word": "grew",
+        "answer": "verb",
+        "hint": "'Grew' tells an action that happened (like a tree grew). Action words are verbs!"
       }
     ]
   },

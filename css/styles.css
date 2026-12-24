@@ -983,18 +983,27 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
-  max-width: 680px;
+  max-width: 760px;
   margin: 0 auto 18px;
 }
 
+.sort-buckets[data-bucket-count="3"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.sort-buckets[data-bucket-count="4"] {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 700px;
+}
+
 .bucket-btn {
-  min-height: 76px;
-  padding: 16px 20px;
+  min-height: 70px;
+  padding: 14px 16px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 3px solid var(--royal-blue);
   color: var(--royal-blue-dark);
-  font-size: 1.2rem;
+  font-size: 1.12rem;
   font-weight: 800;
   box-shadow: 0 5px 0 var(--royal-blue-dark);
   display: flex;
@@ -1574,6 +1583,10 @@ button {
   .path-connector {
     margin-left: 38px;
   }
+
+  .sort-buckets[data-bucket-count="3"] {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1687,6 +1700,17 @@ button {
 
   .sort-buckets {
     grid-template-columns: 1fr;
+  }
+
+  .sort-buckets[data-bucket-count="4"] {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .sort-buckets[data-bucket-count="4"] .bucket-btn {
+    min-height: 68px;
+    padding: 10px 10px;
+    font-size: 0.96rem;
   }
 
   .sentence-box {

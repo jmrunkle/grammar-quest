@@ -12,10 +12,12 @@
     "examples": ["hooray", "oops", "wow", "ouch", "alas"]
   },
   "sort": {
-    "prompt": "Is this word an interjection or a conjunction?",
+    "prompt": "Which part of speech is this word?",
     "buckets": [
       { "id": "interjection", "label": "Interjection (sudden feeling)" },
-      { "id": "conjunction", "label": "Conjunction (joins)" }
+      { "id": "conjunction", "label": "Conjunction (joins)" },
+      { "id": "verb", "label": "Verb (does / is)" },
+      { "id": "adjective", "label": "Adjective (describes)" }
     ],
     "items": [
       {
@@ -44,19 +46,19 @@
         "hint": "'And' joins words or ideas together instead of shouting a feeling. It is a conjunction!"
       },
       {
-        "word": "but",
-        "answer": "conjunction",
-        "hint": "'But' joins two contrasting ideas—it is a conjunction, not an interjection."
-      },
-      {
-        "word": "or",
-        "answer": "conjunction",
-        "hint": "'Or' joins two choices together. That makes it a conjunction!"
-      },
-      {
         "word": "because",
         "answer": "conjunction",
         "hint": "'Because' connects a reason to a sentence—it is a conjunction, not a burst of feeling."
+      },
+      {
+        "word": "sings",
+        "answer": "verb",
+        "hint": "'Sings' tells what a person or bird does—it is an action verb!"
+      },
+      {
+        "word": "happy",
+        "answer": "adjective",
+        "hint": "'Happy' describes a person or animal (a noun)—that makes it an adjective!"
       }
     ]
   },
