@@ -239,6 +239,9 @@ export function renderSortDrill(
     advancing = false;
 
     const item = items[currentIndex];
+    const itemBuckets = Array.isArray(item.buckets) ? item.buckets : buckets;
+    const itemLesson = item.lesson || lesson;
+    const itemPrompt = item.prompt || lesson.sort.prompt;
     const displayIndex = counterOffset + currentIndex;
     const progressPct = Math.round((displayIndex / overallTotal) * 100);
     const currentMistakes = mistakesSoFar + mistakes;
@@ -264,7 +267,7 @@ export function renderSortDrill(
          </button>`
       : '';
 
-    const bucketMarkup = buckets
+    const bucketMarkup = itemBuckets
       .map(
         (bucket) => `
         <button
@@ -278,11 +281,11 @@ export function renderSortDrill(
       .join('');
 
     container.innerHTML = `
-      <div class="view-stack" data-accent="${escapeHtml(lesson.accent || 'royal-blue')}">
+      <div class="view-stack" data-accent="${escapeHtml(itemLesson.accent || 'royal-blue')}">
         <section class="card">
           <div class="drill-topbar">
             <span class="drill-stage-label">
-              <span class="btn-icon-slot" aria-hidden="true">${icons[lesson.icon] || icons.shield}</span>
+              <span class="btn-icon-slot" aria-hidden="true">${icons[itemLesson.icon] || icons.shield}</span>
               ${escapeHtml(stageTitle)}
             </span>
             <div class="drill-topbar-right">
@@ -295,7 +298,7 @@ export function renderSortDrill(
             <div class="progress-fill" style="width: ${progressPct}%;"></div>
           </div>
 
-          <h2 class="drill-prompt">${escapeHtml(lesson.sort.prompt)}</h2>
+          <h2 class="drill-prompt">${escapeHtml(itemPrompt)}</h2>
 
           <div class="sort-word-stage">
             <div class="sort-word-text" id="sort-word-display">${escapeHtml(item.word)}</div>
@@ -303,7 +306,7 @@ export function renderSortDrill(
             ${speakBtn}
           </div>
 
-          <div class="sort-buckets" data-bucket-count="${buckets.length}" role="group" aria-label="Choose the right group">
+          <div class="sort-buckets" data-bucket-count="${itemBuckets.length}" role="group" aria-label="Choose the right group">
             ${bucketMarkup}
           </div>
 
@@ -356,7 +359,7 @@ export function renderSortDrill(
           retriggerClass(btn, 'correct-glow');
           sound.playCorrect();
 
-          const matchedBucket = buckets.find((b) => b.id === item.answer);
+          const matchedBucket = itemBuckets.find((b) => b.id === item.answer);
           const matchedLabel = matchedBucket ? matchedBucket.label : item.answer;
           feedbackEl.innerHTML = `
             <div class="success-box">
@@ -391,7 +394,7 @@ export function renderSortDrill(
           btn.classList.add('is-wrong');
           retriggerClass(btn, 'gentle-shake');
 
-          const hintText = item.hint || lesson.ruleCard.askTest;
+          const hintText = item.hint || itemLesson.ruleCard.askTest;
           feedbackEl.innerHTML = `
             <div class="hint-box">
               <p class="hint-box-text"><strong>Try again!</strong> ${escapeHtml(hintText)}</p>
@@ -403,7 +406,7 @@ export function renderSortDrill(
           `;
           const peekBtn = feedbackEl.querySelector('#sort-peek-rule-btn');
           if (peekBtn) {
-            peekBtn.addEventListener('click', () => onPeekRule(lesson));
+            peekBtn.addEventListener('click', () => onPeekRule(itemLesson));
           }
         }
       });
@@ -669,6 +672,273 @@ export function renderTagDrill(
 
   return function cleanup() {
     disposed = true;
+    speech.stop();
+  };
+}
+
+/**
+ * Renders Full-Sentence Dissection drill (Dragon's Keep finale).
+ * Iterates repeatedly through one sentence until every part of speech in it is labeled.
+ */
+export function renderSentenceDissectionDrill(
+  container,
+  {
+    items,
+    modeLabel = "Dragon's Keep • Sentence Dissection",
+    counterPrefix = 'Challenge',
+    counterOffset = 0,
+    totalDisplay,
+    lessonsById = {},
+    finishLabel = "Claim Dragon's Keep Crown →",
+    onPassChange,
+    onPeekRule,
+    onComplete,
+    onBackToMap,
+    sound,
+    speech,
+    icons,
+  }
+) {
+  const total = items.length;
+  const overallTotal = typeof totalDisplay === 'number' ? totalDisplay : total;
+  let itemIndex = 0;
+  let totalPasses = 0;
+  let firstTryPasses = 0;
+  let advanceTimer = null;
+  let disposed = false;
+
+  function renderSentence() {
+    if (disposed) return;
+    speech.stop();
+
+    const item = items[itemIndex];
+    const passes = item.passes;
+    const labeledWords = new Map(); // wordIdx -> { label, accent }
+    let passIndex = 0;
+    let passFound = new Set();
+    let passHadMistake = false;
+    let passLocked = false;
+
+    const displayIndex = counterOffset + itemIndex;
+    const progressPct = Math.round((displayIndex / overallTotal) * 100);
+    const isLastSentence = itemIndex === total - 1;
+
+    function updatePassUI() {
+      const currentPass = passes[passIndex];
+      const passLesson = lessonsById[currentPass.posId] || null;
+      const accent = passLesson?.accent || 'gold';
+      if (typeof onPassChange === 'function' && passLesson) {
+        onPassChange(passLesson);
+      }
+
+      const speakBtn = speech.isSupported()
+        ? `<button type="button" class="btn btn-parchment" id="dissect-speak-btn" aria-label="Read sentence aloud">
+             <span class="btn-icon-slot" aria-hidden="true">${icons.speaker}</span>
+             <span>Read Sentence</span>
+           </button>`
+        : '';
+
+      const chipsMarkup = item.words
+        .map((word, idx) => {
+          const labeled = labeledWords.get(idx);
+          if (labeled) {
+            return `
+              <button
+                type="button"
+                class="word-chip is-dissected"
+                data-word-index="${idx}"
+                data-pos-accent="${escapeHtml(labeled.accent)}"
+                disabled
+              >
+                <span class="chip-word-text">${escapeHtml(word)}</span>
+                <span class="chip-pos-tag">${escapeHtml(labeled.label)}</span>
+              </button>`;
+          }
+          return `
+            <button type="button" class="word-chip" data-word-index="${idx}">
+              <span class="chip-word-text">${escapeHtml(word)}</span>
+            </button>`;
+        })
+        .join('');
+
+      container.innerHTML = `
+        <div class="view-stack" data-accent="${escapeHtml(accent)}">
+          <section class="card">
+            <div class="drill-topbar">
+              <span class="drill-stage-label">
+                <span class="btn-icon-slot" aria-hidden="true">${icons.crown || icons.shield}</span>
+                ${escapeHtml(modeLabel)}
+              </span>
+              <div class="drill-topbar-right">
+                <span class="drill-counter">${escapeHtml(counterPrefix)} ${displayIndex + 1} of ${overallTotal}</span>
+              </div>
+            </div>
+
+            <div class="progress-track" role="progressbar" aria-valuenow="${displayIndex}" aria-valuemin="0" aria-valuemax="${overallTotal}" aria-label="Dissection progress">
+              <div class="progress-fill" style="width: ${progressPct}%;"></div>
+            </div>
+
+            <div class="dissect-round-bar">
+              <span class="pill pill-lesson">Round ${passIndex + 1} of ${passes.length}</span>
+              <span class="tag-found-badge" id="dissect-found-badge">Found: ${passFound.size} of ${currentPass.targets.length}</span>
+              <span class="pill pill-status-done">Labeled: ${labeledWords.size} / ${item.words.length}</span>
+            </div>
+
+            <h2 class="drill-prompt">${escapeHtml(currentPass.prompt)}</h2>
+
+            <div class="tag-header-bar">
+              ${speakBtn}
+            </div>
+
+            <div class="sentence-box" role="group" aria-label="Sentence words to label">
+              ${chipsMarkup}
+            </div>
+
+            <div class="feedback-slot" id="dissect-feedback" aria-live="polite">
+              <p class="neutral-tip">Label every word in this sentence! Right now, find every <strong>${escapeHtml(currentPass.label.toUpperCase())}</strong>.</p>
+            </div>
+
+            <div class="tag-next-row hidden" id="dissect-next-row">
+              <button type="button" class="btn btn-gold btn-lg" id="dissect-next-btn">
+                ${isLastSentence ? escapeHtml(finishLabel) : 'Next Challenge →'}
+              </button>
+            </div>
+          </section>
+
+          <div class="drill-footer-nav">
+            <button type="button" class="btn btn-subtle" id="drill-back-map-btn">
+              <span class="btn-icon-slot" aria-hidden="true">${icons.back}</span>
+              <span>Back to Map</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      const feedbackEl = container.querySelector('#dissect-feedback');
+      const foundBadge = container.querySelector('#dissect-found-badge');
+      const nextRow = container.querySelector('#dissect-next-row');
+      const nextBtn = container.querySelector('#dissect-next-btn');
+      const speakButton = container.querySelector('#dissect-speak-btn');
+      const backBtn = container.querySelector('#drill-back-map-btn');
+      const targetSet = new Set(currentPass.targets);
+
+      if (backBtn) backBtn.addEventListener('click', onBackToMap);
+      if (speakButton) {
+        speakButton.addEventListener('click', () => {
+          speech.speak(`${currentPass.prompt} ${item.sentence}`);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (disposed) return;
+          itemIndex += 1;
+          if (itemIndex >= total) {
+            onComplete({ totalPasses, firstTryPasses });
+          } else {
+            renderSentence();
+          }
+        });
+      }
+
+      container.querySelectorAll('.word-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (disposed || passLocked || chip.disabled) return;
+          const idx = Number(chip.dataset.wordIndex);
+
+          if (targetSet.has(idx)) {
+            passFound.add(idx);
+            labeledWords.set(idx, { label: currentPass.label, accent });
+            chip.disabled = true;
+            chip.classList.remove('is-wrong', 'gentle-shake');
+            chip.classList.add('is-dissected');
+            chip.dataset.posAccent = accent;
+            chip.innerHTML = `<span class="chip-word-text">${escapeHtml(item.words[idx])}</span><span class="chip-pos-tag">${escapeHtml(currentPass.label)}</span>`;
+            retriggerClass(chip, 'correct-glow');
+            foundBadge.textContent = `Found: ${passFound.size} of ${currentPass.targets.length}`;
+
+            const labeledPill = container.querySelector('.pill-status-done');
+            if (labeledPill) {
+              labeledPill.textContent = `Labeled: ${labeledWords.size} / ${item.words.length}`;
+            }
+
+            if (passFound.size === currentPass.targets.length) {
+              passLocked = true;
+              totalPasses += 1;
+              if (!passHadMistake) firstTryPasses += 1;
+
+              if (passIndex === passes.length - 1) {
+                sound.playFanfare();
+                feedbackEl.innerHTML = `
+                  <div class="success-box">
+                    Hooray! Every word in this sentence is identified!
+                  </div>
+                `;
+                nextRow.classList.remove('hidden');
+                nextBtn.focus({ preventScroll: true });
+              } else {
+                sound.playCorrect();
+                const nextPass = passes[passIndex + 1];
+                feedbackEl.innerHTML = `
+                  <div class="success-box">
+                    Great! Now find every <strong>${escapeHtml(nextPass.label.toUpperCase())}</strong>!
+                  </div>
+                `;
+                advanceTimer = window.setTimeout(() => {
+                  if (disposed) return;
+                  passIndex += 1;
+                  passFound = new Set();
+                  passHadMistake = false;
+                  passLocked = false;
+                  updatePassUI();
+                }, 700);
+              }
+            } else {
+              sound.playCorrect();
+              const remaining = currentPass.targets.length - passFound.size;
+              feedbackEl.innerHTML = `
+                <div class="success-box">
+                  Yes! <strong>${remaining}</strong> more ${escapeHtml(currentPass.label.toLowerCase())}${remaining === 1 ? '' : 's'} left in this round!
+                </div>
+              `;
+            }
+          } else {
+            passHadMistake = true;
+            sound.playWrong();
+            chip.classList.add('is-wrong');
+            retriggerClass(chip, 'gentle-shake');
+            const hintText =
+              (item.wordHints && item.wordHints[String(idx)]) ||
+              passLesson?.ruleCard?.askTest ||
+              `Ask: Is that word acting as a ${currentPass.label.toLowerCase()}?`;
+            feedbackEl.innerHTML = `
+              <div class="hint-box">
+                <p class="hint-box-text"><strong>Not quite!</strong> ${escapeHtml(hintText)}</p>
+                <button type="button" class="btn btn-parchment" id="dissect-peek-rule-btn">
+                  <span class="btn-icon-slot" aria-hidden="true">${icons.scroll}</span>
+                  <span>Rule Card</span>
+                </button>
+              </div>
+            `;
+            const peekBtn = feedbackEl.querySelector('#dissect-peek-rule-btn');
+            if (peekBtn && passLesson) {
+              peekBtn.addEventListener('click', () => onPeekRule(passLesson));
+            }
+          }
+        });
+      });
+    }
+
+    updatePassUI();
+  }
+
+  renderSentence();
+
+  return function cleanup() {
+    disposed = true;
+    if (advanceTimer !== null) {
+      window.clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
     speech.stop();
   };
 }

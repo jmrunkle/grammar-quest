@@ -5,6 +5,7 @@
 import {
   createSoundFX,
   escapeHtml,
+  renderSentenceDissectionDrill,
   renderSortDrill,
   renderTagDrill,
   shuffle,
@@ -13,6 +14,7 @@ import {
 
 const STORAGE_KEY = 'grammar_quest_progress_v1';
 const REGISTRY_URL = 'data/lessons/index.json';
+const KEEP_CHALLENGES_URL = 'data/lessons/keep-challenges.json';
 const PASS_THRESHOLD = 80;
 const QUICK_REVIEW_SORT_COUNT = 3;
 const QUICK_REVIEW_TAG_COUNT = 2;
@@ -858,6 +860,48 @@ function renderMap() {
     </article>
   `;
 
+  const keepUnlocked = earnedCount === lessonRegistry.length && lessonRegistry.length > 0;
+  const keepStatus = keepUnlocked
+    ? profile.keepChallenge.completedCount > 0
+      ? `<span class="pill pill-status-done">Conquered ${profile.keepChallenge.completedCount}× • Best ${profile.keepChallenge.bestAccuracy}%</span>`
+      : `<span class="pill pill-status-ready">Gates Are Open!</span>`
+    : `<span class="pill pill-status-locked">${earnedCount}/${lessonRegistry.length} Shields</span>`;
+
+  const keepMarkup = `
+    <div class="path-connector ${keepUnlocked ? 'is-active' : ''}" aria-hidden="true"></div>
+    <article class="realm-card keep-card ${keepUnlocked ? 'is-unlocked' : 'is-locked'}" data-accent="crimson">
+      <div class="realm-emblem" aria-hidden="true">
+        ${keepUnlocked ? ICONS.crown : ICONS.lock}
+      </div>
+
+      <div class="realm-body">
+        <div class="realm-meta">
+          <span class="pill pill-lesson">Grand Finale</span>
+          ${keepStatus}
+        </div>
+        <h3 class="realm-name">Dragon's Keep</h3>
+        <p class="realm-subtitle">
+          ${
+            keepUnlocked
+              ? 'Mixed 4-choice Sort, Tag sentences, and full-sentence dissection!'
+              : `Earn all ${lessonRegistry.length} Quest Shields to enter the Dragon's Keep! (${earnedCount}/${lessonRegistry.length})`
+          }
+        </p>
+      </div>
+
+      <div class="realm-action">
+        ${
+          keepUnlocked
+            ? `<button type="button" class="btn btn-gold btn-lg" id="start-keep-btn">Enter Dragon's Keep →</button>`
+            : `<button type="button" class="btn btn-parchment btn-lg" disabled>
+                 <span class="btn-icon-slot" aria-hidden="true">${ICONS.lock}</span>
+                 <span>Locked</span>
+               </button>`
+        }
+      </div>
+    </article>
+  `;
+
   appRoot.innerHTML = `
     <div class="view-stack">
       <section class="map-hero">
@@ -865,7 +909,7 @@ function renderMap() {
           <span class="hero-eyebrow">Welcome back, ${escapeHtml(profile.name)} • Parts of Speech</span>
           <h1 class="hero-title">Road to the Dragon's Keep</h1>
           <p class="hero-desc">
-            Travel across each realm, master its Rule Card, and earn every Quest Shield on your way to the Dragon's Bridge!
+            Travel across each realm, master its Rule Card, and earn every Quest Shield on your way to the Dragon's Bridge and Keep!
           </p>
           <div class="shield-shelf" aria-label="${escapeHtml(profile.name)}'s Quest Shields earned">
             <span class="shield-shelf-label">${escapeHtml(profile.name)}'s Shields (${earnedCount}/${lessonRegistry.length}):</span>
@@ -883,6 +927,7 @@ function renderMap() {
       <section class="quest-path" aria-label="Quest realms">
         ${realmsMarkup}
         ${bridgeMarkup}
+        ${keepMarkup}
       </section>
     </div>
   `;
@@ -904,6 +949,11 @@ function renderMap() {
   const bridgeBtn = appRoot.querySelector('#start-bridge-btn');
   if (bridgeBtn) {
     bridgeBtn.addEventListener('click', () => startMixedReview());
+  }
+
+  const keepBtn = appRoot.querySelector('#start-keep-btn');
+  if (keepBtn) {
+    keepBtn.addEventListener('click', () => startDragonsKeep());
   }
 }
 
@@ -1430,6 +1480,7 @@ async function startMixedReview() {
 function renderVictory({
   lesson,
   isMixedReview,
+  isKeepFinale = false,
   firstTryCorrect,
   total,
   accuracy,
@@ -1460,18 +1511,24 @@ function renderVictory({
       ? `<div class="unlock-banner">${unlockLines.map(escapeHtml).join('<br>')}</div>`
       : '';
 
-  const title = isMixedReview ? "Dragon's Bridge Crossed!" : `${lesson.shieldName} Earned!`;
-  const subtitle = isMixedReview
-    ? 'Amazing job spotting different parts of speech across the realms!'
-    : viaQuickReview
-      ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
-      : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
+  const title = isKeepFinale
+    ? "Dragon's Keep Crown Earned!"
+    : isMixedReview
+      ? "Dragon's Bridge Crossed!"
+      : `${lesson.shieldName} Earned!`;
+  const subtitle = isKeepFinale
+    ? 'Incredible! You sorted, tagged, and dissected whole sentences across every single part of speech!'
+    : isMixedReview
+      ? 'Amazing job spotting different parts of speech across the realms!'
+      : viaQuickReview
+        ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
+        : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
 
   appRoot.innerHTML = `
-    <div class="view-stack" data-accent="${escapeHtml(isMixedReview ? 'gold' : lesson.accent || 'gold')}">
+    <div class="view-stack" data-accent="${escapeHtml(isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
       <section class="scroll-card center-card">
-        <div class="victory-crest shield-pop" aria-hidden="true">${isMixedReview ? ICONS.gem : ICONS.shield}</div>
-        <div class="scroll-kicker">${isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
+        <div class="victory-crest shield-pop" aria-hidden="true">${isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : ICONS.shield}</div>
+        <div class="scroll-kicker">${isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
         <h1 class="scroll-title">${escapeHtml(title)}</h1>
         <p class="rule-summary">${escapeHtml(subtitle)}</p>
 
@@ -1482,7 +1539,7 @@ function renderVictory({
         <div class="score-pill-row">
           <div class="score-stat">
             <div class="score-stat-num">${firstTryCorrect} / ${total}</div>
-            <div class="score-stat-label">First-Try Answers</div>
+            <div class="score-stat-label">${isKeepFinale ? 'First-Try Steps' : 'First-Try Answers'}</div>
           </div>
           <div class="score-stat">
             <div class="score-stat-num">${accuracy}%</div>
@@ -1495,7 +1552,7 @@ function renderVictory({
         <div class="center-actions">
           <button type="button" class="btn btn-primary btn-lg" id="victory-map-btn">Return to Map</button>
           <button type="button" class="btn btn-gold btn-lg" id="victory-replay-btn">
-            ${isMixedReview ? 'Cross Again' : 'Play Again'}
+            ${isKeepFinale ? 'Play Keep Again' : isMixedReview ? 'Cross Again' : 'Play Again'}
           </button>
         </div>
       </section>
@@ -1504,12 +1561,160 @@ function renderVictory({
 
   appRoot.querySelector('#victory-map-btn').addEventListener('click', renderMap);
   appRoot.querySelector('#victory-replay-btn').addEventListener('click', () => {
-    if (isMixedReview) {
+    if (isKeepFinale) {
+      startDragonsKeep();
+    } else if (isMixedReview) {
       startMixedReview();
     } else {
       renderIntroScroll(lesson);
     }
   });
+}
+
+async function startDragonsKeep() {
+  clearActiveView();
+  closeRuleModal();
+
+  try {
+    const [loadedLessons, keepRes] = await Promise.all([
+      Promise.all(lessonRegistry.map((entry) => loadLesson(entry))),
+      fetch(KEEP_CHALLENGES_URL),
+    ]);
+    if (!keepRes.ok) {
+      throw new Error(`HTTP ${keepRes.status} loading ${KEEP_CHALLENGES_URL}`);
+    }
+    const keepData = await keepRes.json();
+
+    const lessonsById = {};
+    const allPosBuckets = loadedLessons.map((lesson) => {
+      lessonsById[lesson.id] = lesson;
+      const ownBucket = lesson.sort.buckets.find((b) => b.id === lesson.id);
+      return {
+        id: lesson.id,
+        label: ownBucket ? ownBucket.label : lesson.title.replace(/^The\s+/i, ''),
+      };
+    });
+
+    // 1. Pick 2 mixed 4-choice Sort words from across the 8 realms.
+    const sortCandidates = loadedLessons.flatMap((lesson) =>
+      lesson.sort.items
+        .filter((item) => item.answer === lesson.id)
+        .map((item) => {
+          const correctBucket = allPosBuckets.find((b) => b.id === lesson.id);
+          const distractors = shuffle(allPosBuckets.filter((b) => b.id !== lesson.id)).slice(0, 3);
+          return {
+            ...item,
+            lesson,
+            prompt: 'Which part of speech is this word?',
+            buckets: shuffle([correctBucket, ...distractors]),
+          };
+        })
+    );
+    const sortItems = shuffle(sortCandidates).slice(0, 2);
+
+    // 2. Pick 2 mixed Tag sentences from different realms.
+    const tagItems = shuffle(loadedLessons)
+      .slice(0, 2)
+      .map((lesson) => {
+        const sentence = shuffle(lesson.tag.sentences)[0];
+        return {
+          ...sentence,
+          prompt: lesson.tag.prompt,
+          targetLabel: lesson.tag.targetLabel,
+          fallbackHint: lesson.tag.fallbackHint,
+          lesson,
+        };
+      });
+
+    // 3. Pick 2 Full-Sentence Dissection challenges.
+    const dissectionItems = shuffle(keepData.sentences || []).slice(0, 2);
+
+    const totalChallenges = sortItems.length + tagItems.length + dissectionItems.length;
+
+    const finishKeep = (sortRes, tagRes, dissectRes) => {
+      const totalSteps = sortRes.total + tagRes.total + dissectRes.totalPasses;
+      const firstTrySteps = sortRes.firstTryCorrect + tagRes.firstTryCorrect + dissectRes.firstTryPasses;
+      const accuracy = Math.round((firstTrySteps / totalSteps) * 100);
+      const profile = getActiveProfile();
+      profile.keepChallenge = {
+        bestAccuracy: Math.max(profile.keepChallenge.bestAccuracy, accuracy),
+        completedCount: profile.keepChallenge.completedCount + 1,
+      };
+      saveState(state);
+
+      renderVictory({
+        lesson: null,
+        isMixedReview: false,
+        isKeepFinale: true,
+        firstTryCorrect: firstTrySteps,
+        total: totalSteps,
+        accuracy,
+        newlyUnlockedRealm: null,
+        newlyUnlockedBridge: false,
+      });
+    };
+
+    const runDissection = (sortRes, tagRes) => {
+      clearActiveView();
+      activeCleanup = renderSentenceDissectionDrill(appRoot, {
+        items: dissectionItems,
+        modeLabel: "Dragon's Keep • Sentence Dissection",
+        counterPrefix: 'Challenge',
+        counterOffset: sortItems.length + tagItems.length,
+        totalDisplay: totalChallenges,
+        lessonsById,
+        finishLabel: "Claim Dragon's Keep Crown →",
+        sound,
+        speech: SpeechHelper,
+        icons: ICONS,
+        onPassChange: (passLesson) => setHeaderRuleButton(true, passLesson),
+        onPeekRule: (passLesson) => openRuleModal(passLesson || loadedLessons[0]),
+        onBackToMap: renderMap,
+        onComplete: (dissectRes) => finishKeep(sortRes, tagRes, dissectRes),
+      });
+    };
+
+    const runTag = (sortRes) => {
+      clearActiveView();
+      setHeaderRuleButton(true, tagItems[0]?.lesson || loadedLessons[0]);
+      activeCleanup = renderTagDrill(appRoot, {
+        items: tagItems,
+        modeLabel: "Dragon's Keep • Mixed Sentence Tag",
+        isMixedReview: true,
+        counterPrefix: 'Challenge',
+        counterOffset: sortItems.length,
+        totalDisplay: totalChallenges,
+        finishLabel: 'Continue to Dissection →',
+        sound,
+        speech: SpeechHelper,
+        icons: ICONS,
+        onItemChange: (item) => {
+          if (item && item.lesson) setHeaderRuleButton(true, item.lesson);
+        },
+        onPeekRule: (targetLesson) => openRuleModal(targetLesson || loadedLessons[0]),
+        onBackToMap: renderMap,
+        onComplete: (tagRes) => runDissection(sortRes, tagRes),
+      });
+    };
+
+    setHeaderRuleButton(true, sortItems[0]?.lesson || loadedLessons[0]);
+    activeCleanup = renderSortDrill(appRoot, {
+      lesson: sortItems[0]?.lesson || loadedLessons[0],
+      items: sortItems,
+      modeLabel: "Dragon's Keep • 4-Choice Sort",
+      counterPrefix: 'Challenge',
+      counterOffset: 0,
+      totalDisplay: totalChallenges,
+      sound,
+      speech: SpeechHelper,
+      icons: ICONS,
+      onPeekRule: (targetLesson) => openRuleModal(targetLesson || loadedLessons[0]),
+      onBackToMap: renderMap,
+      onComplete: (sortRes) => runTag(sortRes),
+    });
+  } catch (err) {
+    renderError("We couldn't open the Dragon's Keep challenge right now.", err);
+  }
 }
 
 function renderError(message, err) {

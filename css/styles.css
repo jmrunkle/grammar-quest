@@ -710,7 +710,7 @@ button {
   min-width: 158px;
 }
 
-/* Dragon's Bridge Card */
+/* Dragon's Bridge & Keep Cards */
 .bridge-card {
   margin-top: 4px;
   background: linear-gradient(135deg, #FFFBF0 0%, #F4E6C5 100%);
@@ -719,6 +719,19 @@ button {
 }
 
 .bridge-card.is-locked {
+  background: var(--bg-parchment-mid);
+  border-color: var(--border-strong);
+  border-left-color: var(--border-strong);
+}
+
+.keep-card {
+  margin-top: 4px;
+  background: linear-gradient(135deg, #FFFDF5 0%, #FAE4E7 100%);
+  border: 2.5px solid #9E2F3E;
+  border-left: 8px solid #9E2F3E;
+}
+
+.keep-card.is-locked {
   background: var(--bg-parchment-mid);
   border-color: var(--border-strong);
   border-left-color: var(--border-strong);
@@ -1117,6 +1130,55 @@ button {
   background: var(--bg-parchment-mid);
   border-color: var(--border-warm);
   box-shadow: none;
+}
+
+/* ==================== Sentence Dissection Chips ==================== */
+.dissect-round-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.word-chip.is-dissected {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 14px 7px;
+  opacity: 1;
+  background: var(--accent-soft, var(--gold-soft));
+  border-color: var(--accent, var(--gold));
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(44, 30, 20, 0.14);
+}
+
+.word-chip.is-dissected[data-pos-accent="royal-blue"] { --accent: var(--royal-blue); --accent-dark: var(--royal-blue-dark); --accent-soft: var(--royal-blue-soft); }
+.word-chip.is-dissected[data-pos-accent="forest-green"] { --accent: var(--forest-green); --accent-dark: var(--forest-green-dark); --accent-soft: var(--forest-green-soft); }
+.word-chip.is-dissected[data-pos-accent="ember"] { --accent: var(--ember); --accent-dark: var(--ember-dark); --accent-soft: var(--ember-soft); }
+.word-chip.is-dissected[data-pos-accent="teal"] { --accent: #1F6E78; --accent-dark: #154E56; --accent-soft: #E0F2F4; }
+.word-chip.is-dissected[data-pos-accent="plum"] { --accent: #6B3E75; --accent-dark: #4D2B54; --accent-soft: #F1E6F4; }
+.word-chip.is-dissected[data-pos-accent="ochre"] { --accent: #A6631B; --accent-dark: #7A4710; --accent-soft: #F9ECD9; }
+.word-chip.is-dissected[data-pos-accent="indigo"] { --accent: #3C4B8C; --accent-dark: #2A3566; --accent-soft: #E7EBF7; }
+.word-chip.is-dissected[data-pos-accent="crimson"] { --accent: #9E2F3E; --accent-dark: #75202C; --accent-soft: #FAE4E7; }
+
+.chip-word-text {
+  line-height: 1.1;
+}
+
+.chip-pos-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent, var(--royal-blue));
+  color: #FFFDF8;
+  line-height: 1.2;
 }
 
 .tag-next-row {

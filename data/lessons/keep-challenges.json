@@ -1,0 +1,104 @@
+{
+  "sentences": [
+    {
+      "sentence": "Wow! Brave knights rode quickly beside green hills.",
+      "words": ["Wow!", "Brave", "knights", "rode", "quickly", "beside", "green", "hills."],
+      "wordHints": {
+        "0": "'Wow!' is a sudden burst of wonder—save it for the Interjection round!",
+        "1": "'Brave' tells what kind of knights—save it for the Adjective round!",
+        "2": "'Knights' names people—save it for the Noun round!",
+        "3": "'Rode' tells what the knights did—save it for the Verb round!",
+        "4": "'Quickly' tells how they rode—save it for the Adverb round!",
+        "5": "'Beside' links to 'green hills' to show where—save it for the Preposition round!",
+        "6": "'Green' tells what kind of hills—save it for the Adjective round!",
+        "7": "'Hills' names places/things—save it for the Noun round!"
+      },
+      "passes": [
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [2, 7], "prompt": "Tap every NOUN in the sentence." },
+        { "posId": "adjective", "label": "Adjective", "targets": [1, 6], "prompt": "Tap every ADJECTIVE in the sentence." },
+        { "posId": "verb", "label": "Verb", "targets": [3], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "adverb", "label": "Adverb", "targets": [4], "prompt": "Tap every ADVERB in the sentence." },
+        { "posId": "preposition", "label": "Preposition", "targets": [5], "prompt": "Tap every PREPOSITION in the sentence." }
+      ]
+    },
+    {
+      "sentence": "Hooray! She smiled warmly and waved to happy friends.",
+      "words": ["Hooray!", "She", "smiled", "warmly", "and", "waved", "to", "happy", "friends."],
+      "wordHints": {
+        "0": "'Hooray!' is a burst of excitement—save it for the Interjection round!",
+        "1": "'She' stands in for a girl's name—save it for the Pronoun round!",
+        "2": "'Smiled' tells what she did—save it for the Verb round!",
+        "3": "'Warmly' tells how she smiled—save it for the Adverb round!",
+        "4": "'And' joins two actions together—save it for the Conjunction round!",
+        "5": "'Waved' tells what she did—save it for the Verb round!",
+        "6": "'To' links to 'happy friends' showing direction—save it for the Preposition round!",
+        "7": "'Happy' describes what kind of friends—save it for the Adjective round!",
+        "8": "'Friends' names people—save it for the Noun round!"
+      },
+      "passes": [
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
+        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+        { "posId": "verb", "label": "Verb", "targets": [2, 5], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
+        { "posId": "conjunction", "label": "Conjunction", "targets": [4], "prompt": "Tap every CONJUNCTION in the sentence." },
+        { "posId": "preposition", "label": "Preposition", "targets": [6], "prompt": "Tap every PREPOSITION in the sentence." },
+        { "posId": "adjective", "label": "Adjective", "targets": [7], "prompt": "Tap every ADJECTIVE in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [8], "prompt": "Tap every NOUN in the sentence." }
+      ]
+    },
+    {
+      "sentence": "Oops, they hid quietly under tall trees because dragons flew.",
+      "words": ["Oops,", "they", "hid", "quietly", "under", "tall", "trees", "because", "dragons", "flew."],
+      "wordHints": {
+        "0": "'Oops,' is a sudden feeling word—save it for the Interjection round!",
+        "1": "'They' stands in for names—save it for the Pronoun round!",
+        "2": "'Hid' tells what they did—save it for the Verb round!",
+        "3": "'Quietly' tells how they hid—save it for the Adverb round!",
+        "4": "'Under' links to 'tall trees' to show where—save it for the Preposition round!",
+        "5": "'Tall' describes what kind of trees—save it for the Adjective round!",
+        "6": "'Trees' names things—save it for the Noun round!",
+        "7": "'Because' joins the two parts of the sentence—save it for the Conjunction round!",
+        "8": "'Dragons' names creatures—save it for the Noun round!",
+        "9": "'Flew' tells what the dragons did—save it for the Verb round!"
+      },
+      "passes": [
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
+        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+        { "posId": "verb", "label": "Verb", "targets": [2, 9], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
+        { "posId": "preposition", "label": "Preposition", "targets": [4], "prompt": "Tap every PREPOSITION in the sentence." },
+        { "posId": "adjective", "label": "Adjective", "targets": [5], "prompt": "Tap every ADJECTIVE in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [6, 8], "prompt": "Tap every NOUN in the sentence." },
+        { "posId": "conjunction", "label": "Conjunction", "targets": [7], "prompt": "Tap every CONJUNCTION in the sentence." }
+      ]
+    },
+    {
+      "sentence": "Aha! We walked softly through dark woods and found shiny gems.",
+      "words": ["Aha!", "We", "walked", "softly", "through", "dark", "woods", "and", "found", "shiny", "gems."],
+      "wordHints": {
+        "0": "'Aha!' is a sudden burst of discovery—save it for the Interjection round!",
+        "1": "'We' stands in for names—save it for the Pronoun round!",
+        "2": "'Walked' tells what we did—save it for the Verb round!",
+        "3": "'Softly' tells how we walked—save it for the Adverb round!",
+        "4": "'Through' links to 'dark woods' showing where—save it for the Preposition round!",
+        "5": "'Dark' describes what kind of woods—save it for the Adjective round!",
+        "6": "'Woods' names a place—save it for the Noun round!",
+        "7": "'And' joins two actions together—save it for the Conjunction round!",
+        "8": "'Found' tells what we did—save it for the Verb round!",
+        "9": "'Shiny' describes what kind of gems—save it for the Adjective round!",
+        "10": "'Gems' names treasures—save it for the Noun round!"
+      },
+      "passes": [
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
+        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+        { "posId": "verb", "label": "Verb", "targets": [2, 8], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
+        { "posId": "preposition", "label": "Preposition", "targets": [4], "prompt": "Tap every PREPOSITION in the sentence." },
+        { "posId": "adjective", "label": "Adjective", "targets": [5, 9], "prompt": "Tap every ADJECTIVE in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [6, 10], "prompt": "Tap every NOUN in the sentence." },
+        { "posId": "conjunction", "label": "Conjunction", "targets": [7], "prompt": "Tap every CONJUNCTION in the sentence." }
+      ]
+    }
+  ]
+}
