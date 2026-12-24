@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Grammar Quest — A medieval dragon quest for Grade 2 learners exploring the parts of speech from CLAA ELA-051 English Grammar I.">
+  <meta name="theme-color" content="#2B4C7E">
+  <title>Grammar Quest — Road to the Dragon's Keep</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="quest-header">
+      <div class="header-inner">
+        <button id="home-btn" class="brand-btn" type="button" aria-label="Return to Grammar Quest Map">
+          <span class="brand-icon" id="brand-icon" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-title">Grammar Quest</span>
+            <span class="brand-sub">CLAA ELA-051</span>
+          </span>
+        </button>
+
+        <nav class="header-actions" aria-label="Quest controls">
+          <button id="header-rule-btn" class="btn btn-parchment hidden" type="button" aria-label="Open Rule Card">
+            <span class="btn-icon-slot" id="rule-btn-icon" aria-hidden="true"></span>
+            <span class="btn-label">Rule Card</span>
+          </button>
+          <button id="sound-toggle-btn" class="btn btn-sound" type="button" aria-pressed="false" aria-label="Mute sound effects">
+            <span class="btn-icon-slot" id="sound-btn-icon" aria-hidden="true"></span>
+            <span class="btn-label" id="sound-btn-label">Sound On</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="app-root" class="quest-main" tabindex="-1">
+      <noscript>
+        <section class="card">
+          <h1>Grammar Quest needs JavaScript</h1>
+          <p>Please enable JavaScript in your browser to begin your quest to the Dragon's Keep.</p>
+        </section>
+      </noscript>
+    </main>
+
+    <footer class="quest-footer">
+      <div class="footer-inner">
+        <a class="footer-link" href="https://jmrunkle.github.io/">← All Apps</a>
+        <button id="reset-progress-btn" class="footer-reset-btn" type="button">Reset Progress</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="rule-modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
