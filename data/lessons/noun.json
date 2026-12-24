@@ -9,7 +9,7 @@
   "ruleCard": {
     "summary": "A noun is a name. It names a person, place, thing, animal, or even an idea like love or joy.",
     "askTest": "Is this word naming something?",
-    "examples": ["dog", "barn", "hammer", "mother", "joy"]
+    "examples": ["kitten", "barn", "basket", "sister", "joy"]
   },
   "sort": {
     "prompt": "Is this word a noun?",
@@ -29,9 +29,9 @@
         "hint": "'Sing' tells what someone does, not the name of a person, place, thing, animal, or idea."
       },
       {
-        "word": "chair",
+        "word": "castle",
         "answer": "noun",
-        "hint": "Can you sit on a 'chair'? Yes! 'Chair' is the name of a thing, so it is a noun."
+        "hint": "Can you visit a 'castle'? Yes! 'Castle' is the name of a place and a thing, so it is a noun."
       },
       {
         "word": "courage",
@@ -41,7 +41,8 @@
       {
         "word": "run",
         "answer": "not-noun",
-        "hint": "'Run' is an action you do with your feet. It does not name a thing, so it is not a noun."
+        "context": "The puppy will [run] home.",
+        "hint": "Good thinking! 'Run' can sometimes be a noun (like 'go for a run'), so that's a tricky word. Here in 'The puppy will run home,' it shows an action—so in this sentence it is NOT a noun!"
       },
       {
         "word": "church",
@@ -51,7 +52,8 @@
       {
         "word": "yellow",
         "answer": "not-noun",
-        "hint": "'Yellow' paints a picture by telling what color something is. It describes a noun rather than naming one."
+        "context": "Look at the [yellow] flower.",
+        "hint": "Great catch! 'Yellow' can be a noun when it names a color all by itself, but here in 'the yellow flower,' it describes the flower—so in this sentence it is NOT a noun!"
       },
       {
         "word": "truth",

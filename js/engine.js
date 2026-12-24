@@ -175,6 +175,27 @@ function retriggerClass(el, className) {
 }
 
 /**
+ * Escapes context sentence text and highlights `[word]` in a gold mark element.
+ * @param {string} contextStr
+ * @returns {string}
+ */
+function formatContextHtml(contextStr) {
+  return escapeHtml(contextStr).replace(
+    /\[([^\]]+)\]/g,
+    '<mark class="sort-context-word">$1</mark>'
+  );
+}
+
+/**
+ * Removes `[` and `]` brackets from a context sentence for natural read-aloud speech.
+ * @param {string} contextStr
+ * @returns {string}
+ */
+function stripContextBrackets(contextStr) {
+  return String(contextStr).replace(/\[([^\]]+)\]/g, '$1');
+}
+
+/**
  * Renders Stage 1 — Tap-only Sort drill.
  * Wrong taps never auto-advance; they show the item's hint and Rule Card peek button.
  */
@@ -197,10 +218,15 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
 
     const item = items[currentIndex];
     const progressPct = Math.round((currentIndex / total) * 100);
+    const hasContext = Boolean(item.context);
+    const contextMarkup = hasContext
+      ? `<p class="sort-context" id="sort-context-display">In this sentence: &ldquo;${formatContextHtml(item.context)}&rdquo;</p>`
+      : '';
+    const speakLabel = hasContext ? 'Read Aloud' : 'Read Word';
     const speakBtn = speech.isSupported()
-      ? `<button type="button" class="btn btn-parchment" id="sort-speak-btn" aria-label="Read word aloud">
+      ? `<button type="button" class="btn btn-parchment" id="sort-speak-btn" aria-label="${hasContext ? 'Read word and sentence aloud' : 'Read word aloud'}">
            <span class="btn-icon-slot" aria-hidden="true">${icons.speaker}</span>
-           <span>Read Word</span>
+           <span>${speakLabel}</span>
          </button>`
       : '';
 
@@ -236,6 +262,7 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
 
           <div class="sort-word-stage">
             <div class="sort-word-text" id="sort-word-display">${escapeHtml(item.word)}</div>
+            ${contextMarkup}
             ${speakBtn}
           </div>
 
@@ -268,7 +295,10 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
 
     if (speakButton) {
       speakButton.addEventListener('click', () => {
-        speech.speak(item.word);
+        const spokenText = hasContext
+          ? `${item.word}. In this sentence: ${stripContextBrackets(item.context)}`
+          : item.word;
+        speech.speak(spokenText);
       });
     }
 

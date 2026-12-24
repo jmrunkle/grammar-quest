@@ -9,7 +9,7 @@
   "ruleCard": {
     "summary": "An adjective describes a noun. It paints a picture by telling what kind, which one, or how many.",
     "askTest": "Find the noun, then ask: What kind? Which one? How many?",
-    "examples": ["red", "tall", "round", "three", "warm"]
+    "examples": ["tall", "happy", "soft", "three", "gentle"]
   },
   "sort": {
     "prompt": "Is this word an adjective or a noun?",
@@ -21,7 +21,8 @@
       {
         "word": "red",
         "answer": "adjective",
-        "hint": "'Red' tells what kind or what color a noun is—like a painter adding color! That makes it an adjective."
+        "context": "Pick the [red] berry.",
+        "hint": "Good eye! 'Red' can be a noun when naming a color by itself, but here in 'the red berry' it tells what kind of berry—so in this sentence it is an adjective!"
       },
       {
         "word": "apple",
@@ -29,9 +30,9 @@
         "hint": "'Apple' names a crunchy fruit you can eat. Naming words are nouns, not adjectives."
       },
       {
-        "word": "brave",
+        "word": "tall",
         "answer": "adjective",
-        "hint": "'Brave' tells what kind of hero or knight someone is. Describing words are adjectives!"
+        "hint": "'Tall' tells what kind of tower or tree something is. Describing words are adjectives!"
       },
       {
         "word": "soldier",
@@ -41,7 +42,8 @@
       {
         "word": "three",
         "answer": "adjective",
-        "hint": "Ask: How many? 'Three' tells how many of a noun there are, so it is an adjective!"
+        "context": "See the [three] dragons.",
+        "hint": "Good thinking! When you just count, 'three' can name a number—but here in 'three dragons,' it tells how many dragons, so in this sentence it is an adjective!"
       },
       {
         "word": "kings",
@@ -51,12 +53,13 @@
       {
         "word": "cold",
         "answer": "adjective",
-        "hint": "'Cold' tells what kind of water or weather it is. It paints a picture, so it is an adjective!"
+        "context": "Drink the [cold] milk.",
+        "hint": "Smart catch! 'A cold' can be a noun when someone is sick, but here in 'cold milk' it describes what kind of milk—so in this sentence it is an adjective!"
       },
       {
-        "word": "water",
+        "word": "kitten",
         "answer": "noun",
-        "hint": "'Water' is the name of the thing you drink or swim in, so it is a noun."
+        "hint": "'Kitten' is the name of a baby cat, so it is a noun."
       }
     ]
   },
