@@ -141,6 +141,53 @@
           "5": "'Tall' describes the tree (an adjective).",
           "6": "'Tree' is the actual name of a thing (a noun)."
         }
+      },
+      {
+        "sentence": "He carried it and handed it to us.",
+        "words": ["He", "carried", "it", "and", "handed", "it", "to", "us."],
+        "targets": [0, 2, 5, 7],
+        "hints": {
+          "1": "'Carried' tells an action (a verb).",
+          "3": "'And' is a joining word (a conjunction).",
+          "4": "'Handed' tells an action (a verb).",
+          "6": "'To' is a preposition leading into 'us.'"
+        }
+      },
+      {
+        "sentence": "They invited you and me to the feast.",
+        "words": ["They", "invited", "you", "and", "me", "to", "the", "feast."],
+        "targets": [0, 2, 4],
+        "hints": {
+          "1": "'Invited' tells an action (a verb).",
+          "3": "'And' is a joining word (a conjunction).",
+          "5": "'To' is a preposition showing direction.",
+          "6": "'The' is a little helper word pointing to 'feast.'",
+          "7": "'Feast' names the meal (a noun)."
+        }
+      },
+      {
+        "sentence": "The owl watched you before it flew to them.",
+        "words": ["The", "owl", "watched", "you", "before", "it", "flew", "to", "them."],
+        "targets": [3, 5, 8],
+        "hints": {
+          "0": "'The' is a little helper word before 'owl.'",
+          "1": "'Owl' names the bird (a noun).",
+          "2": "'Watched' tells the action (a verb).",
+          "4": "'Before' connects the two parts of the sentence (a conjunction).",
+          "6": "'Flew' tells the action (a verb).",
+          "7": "'To' is a preposition showing direction."
+        }
+      },
+      {
+        "sentence": "She thanked him, and he bowed to her.",
+        "words": ["She", "thanked", "him,", "and", "he", "bowed", "to", "her."],
+        "targets": [0, 2, 4, 7],
+        "hints": {
+          "1": "'Thanked' tells the action (a verb).",
+          "3": "'And' is a joining word (a conjunction).",
+          "5": "'Bowed' tells the action (a verb).",
+          "6": "'To' is a preposition leading into 'her.'"
+        }
       }
     ]
   }

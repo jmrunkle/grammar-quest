@@ -68,33 +68,61 @@
     "fallbackHint": "Find the verb (action), then ask: How? When? Where?",
     "sentences": [
       {
-        "sentence": "The puppy ran quickly.",
-        "words": ["The", "puppy", "ran", "quickly."],
-        "targets": [3],
+        "sentence": "Suddenly, the owl hooted loudly.",
+        "words": ["Suddenly,", "the", "owl", "hooted", "loudly."],
+        "targets": [0, 4],
         "hints": {
-          "0": "'The' is just a little helper word before the noun.",
-          "1": "'Puppy' is the noun (the animal). Look for how the puppy ran!",
-          "2": "'Ran' is the verb (the action). Ask: HOW did the puppy run?"
+          "1": "'The' is a little helper word before 'owl.'",
+          "2": "'Owl' is a noun (the bird).",
+          "3": "'Hooted' is the verb (the action). Ask: WHEN and HOW did the owl hoot?"
         }
       },
       {
-        "sentence": "The owl hooted softly.",
-        "words": ["The", "owl", "hooted", "softly."],
-        "targets": [3],
+        "sentence": "Soon the sun rose slowly.",
+        "words": ["Soon", "the", "sun", "rose", "slowly."],
+        "targets": [0, 4],
         "hints": {
-          "0": "'The' is a little helper word before 'owl.'",
-          "1": "'Owl' is a noun (the bird).",
-          "2": "'Hooted' is the verb (the action). Ask: HOW did the owl hoot?"
+          "1": "'The' is a little helper word before 'sun.'",
+          "2": "'Sun' is a noun (the thing in the sky).",
+          "3": "'Rose' is the verb (the action). Ask: WHEN and HOW did the sun rise?"
         }
       },
       {
-        "sentence": "We will leave soon.",
-        "words": ["We", "will", "leave", "soon."],
-        "targets": [3],
+        "sentence": "Quietly the kitten crept inside.",
+        "words": ["Quietly", "the", "kitten", "crept", "inside."],
+        "targets": [0, 4],
         "hints": {
-          "0": "'We' is a pronoun standing in for names.",
-          "1": "'Will' is a helping verb attached to 'leave.'",
-          "2": "'Leave' is the main action verb. Ask: WHEN will we leave?"
+          "1": "'The' is a little helper word before 'kitten.'",
+          "2": "'Kitten' is a noun (the animal).",
+          "3": "'Crept' is the verb (the action). Ask: HOW and WHERE did the kitten creep?"
+        }
+      },
+      {
+        "sentence": "Yesterday we walked far.",
+        "words": ["Yesterday", "we", "walked", "far."],
+        "targets": [0, 3],
+        "hints": {
+          "1": "'We' is a pronoun standing in for names.",
+          "2": "'Walked' is the verb (the action). Ask: WHEN and WHERE did we walk?"
+        }
+      },
+      {
+        "sentence": "Carefully she carried the lantern outside.",
+        "words": ["Carefully", "she", "carried", "the", "lantern", "outside."],
+        "targets": [0, 5],
+        "hints": {
+          "1": "'She' is a pronoun.",
+          "2": "'Carried' is the verb (the action). Ask: HOW and WHERE did she carry it?",
+          "3": "'The' is a little helper word pointing to 'lantern.'",
+          "4": "'Lantern' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Always speak kindly.",
+        "words": ["Always", "speak", "kindly."],
+        "targets": [0, 2],
+        "hints": {
+          "1": "'Speak' is the action verb. Ask: WHEN and HOW should you speak?"
         }
       },
       {
@@ -108,14 +136,51 @@
         }
       },
       {
-        "sentence": "The little kitten slept quietly here.",
-        "words": ["The", "little", "kitten", "slept", "quietly", "here."],
-        "targets": [4, 5],
+        "sentence": "She quickly opened the gate and stepped inside.",
+        "words": ["She", "quickly", "opened", "the", "gate", "and", "stepped", "inside."],
+        "targets": [1, 7],
         "hints": {
-          "0": "'The' is a little helper word before 'kitten.'",
-          "1": "'Little' describes the kitten (a noun), so it is an adjective—not an adverb.",
-          "2": "'Kitten' is the noun (the animal).",
-          "3": "'Slept' is the verb. Ask: HOW and WHERE did the kitten sleep?"
+          "0": "'She' is a pronoun.",
+          "2": "'Opened' is a verb (action).",
+          "3": "'The' is a little helper word before 'gate.'",
+          "4": "'Gate' is a noun (a thing).",
+          "5": "'And' is a joining word (a conjunction).",
+          "6": "'Stepped' is a verb (action)."
+        }
+      },
+      {
+        "sentence": "They never forgot the truly kind dragon.",
+        "words": ["They", "never", "forgot", "the", "truly", "kind", "dragon."],
+        "targets": [1, 4],
+        "hints": {
+          "0": "'They' is a pronoun.",
+          "2": "'Forgot' is the verb (action). Ask: WHEN did they forget?",
+          "3": "'The' is a little helper word.",
+          "5": "'Kind' describes the dragon (a noun), so it is an adjective—not an adverb.",
+          "6": "'Dragon' is a noun (a creature)."
+        }
+      },
+      {
+        "sentence": "The puppy happily chased the very bouncy ball.",
+        "words": ["The", "puppy", "happily", "chased", "the", "very", "bouncy", "ball."],
+        "targets": [2, 5],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Puppy' is a noun (an animal).",
+          "3": "'Chased' is the verb (action). Ask: HOW did the puppy chase?",
+          "4": "'The' is a little helper word.",
+          "6": "'Bouncy' describes the ball (an adjective).",
+          "7": "'Ball' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Often the birds sang softly nearby.",
+        "words": ["Often", "the", "birds", "sang", "softly", "nearby."],
+        "targets": [0, 4, 5],
+        "hints": {
+          "1": "'The' is a little helper word pointing to 'birds.'",
+          "2": "'Birds' is a noun (animals).",
+          "3": "'Sang' is the verb (action). Ask: WHEN, HOW, and WHERE did the birds sing?"
         }
       }
     ]

@@ -68,9 +68,9 @@
     "fallbackHint": "Look for a sudden burst of feeling or excitement near '!' or ','!",
     "sentences": [
       {
-        "sentence": "Hooray! The brave knight won.",
-        "words": ["Hooray!", "The", "brave", "knight", "won."],
-        "targets": [0],
+        "sentence": "Hooray! The brave knight won, yay!",
+        "words": ["Hooray!", "The", "brave", "knight", "won,", "yay!"],
+        "targets": [0, 5],
         "hints": {
           "1": "'The' is a little helper word.",
           "2": "'Brave' describes the knight (an adjective).",
@@ -79,27 +79,25 @@
         }
       },
       {
-        "sentence": "Oops, I dropped my wooden spoon.",
-        "words": ["Oops,", "I", "dropped", "my", "wooden", "spoon."],
-        "targets": [0],
+        "sentence": "Oops, I dropped my spoon, whoops!",
+        "words": ["Oops,", "I", "dropped", "my", "spoon,", "whoops!"],
+        "targets": [0, 5],
         "hints": {
-          "1": "'I' is a pronoun standing in for your name.",
+          "1": "'I' is a pronoun.",
           "2": "'Dropped' is the action verb.",
           "3": "'My' tells whose spoon it is.",
-          "4": "'Wooden' describes the spoon (an adjective).",
-          "5": "'Spoon' is a noun (a thing)."
+          "4": "'Spoon' is a noun (a thing)."
         }
       },
       {
-        "sentence": "Wow! That golden dragon shines brightly.",
-        "words": ["Wow!", "That", "golden", "dragon", "shines", "brightly."],
-        "targets": [0],
+        "sentence": "Wow! That golden dragon shines, ooh!",
+        "words": ["Wow!", "That", "golden", "dragon", "shines,", "ooh!"],
+        "targets": [0, 5],
         "hints": {
           "1": "'That' points to which dragon.",
           "2": "'Golden' describes the dragon (an adjective).",
           "3": "'Dragon' is a noun (a creature).",
-          "4": "'Shines' is the action verb.",
-          "5": "'Brightly' tells how it shines (an adverb)."
+          "4": "'Shines' is the action verb."
         }
       },
       {
@@ -124,6 +122,162 @@
           "3": "'The' is a little helper word.",
           "4": "'Hidden' describes the lantern (an adjective).",
           "5": "'Lantern' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Whoa! The tall tower touches the clouds.",
+        "words": ["Whoa!", "The", "tall", "tower", "touches", "the", "clouds."],
+        "targets": [0],
+        "hints": {
+          "1": "'The' is a little helper word.",
+          "2": "'Tall' describes the tower (an adjective).",
+          "3": "'Tower' is a noun (a thing).",
+          "4": "'Touches' is the action verb.",
+          "5": "'The' is a little helper word.",
+          "6": "'Clouds' is a noun (things)."
+        }
+      },
+      {
+        "sentence": "Hurrah! The feast began, yum!",
+        "words": ["Hurrah!", "The", "feast", "began,", "yum!"],
+        "targets": [0, 4],
+        "hints": {
+          "1": "'The' is a little helper word.",
+          "2": "'Feast' is a noun (a thing).",
+          "3": "'Began' is the action verb."
+        }
+      },
+      {
+        "sentence": "The puppy tripped, oops, right into the puddle.",
+        "words": ["The", "puppy", "tripped,", "oops,", "right", "into", "the", "puddle."],
+        "targets": [3],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Puppy' is a noun (an animal).",
+          "2": "'Tripped' is the action verb.",
+          "4": "'Right' tells where/how straight (an adverb).",
+          "5": "'Into' is a preposition.",
+          "6": "'The' is a little helper word.",
+          "7": "'Puddle' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "We climbed the hill and, wow, the valley glowed!",
+        "words": ["We", "climbed", "the", "hill", "and,", "wow,", "the", "valley", "glowed!"],
+        "targets": [5],
+        "hints": {
+          "0": "'We' is a pronoun.",
+          "1": "'Climbed' is the action verb.",
+          "2": "'The' is a little helper word.",
+          "3": "'Hill' is a noun (a place).",
+          "4": "'And' is a conjunction joining two ideas.",
+          "6": "'The' is a little helper word.",
+          "7": "'Valley' is a noun (a place).",
+          "8": "'Glowed' is the action verb."
+        }
+      },
+      {
+        "sentence": "The knight shouted, hooray, when the gate opened!",
+        "words": ["The", "knight", "shouted,", "hooray,", "when", "the", "gate", "opened!"],
+        "targets": [3],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Knight' is a noun (a person).",
+          "2": "'Shouted' is the action verb.",
+          "4": "'When' is a conjunction joining the parts.",
+          "5": "'The' is a little helper word.",
+          "6": "'Gate' is a noun (a thing).",
+          "7": "'Opened' is the action verb."
+        }
+      },
+      {
+        "sentence": "The soup tasted wonderful, yum, and warmed us up!",
+        "words": ["The", "soup", "tasted", "wonderful,", "yum,", "and", "warmed", "us", "up!"],
+        "targets": [4],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Soup' is a noun (a thing).",
+          "2": "'Tasted' is the linking verb.",
+          "3": "'Wonderful' describes the soup (an adjective).",
+          "5": "'And' is a conjunction.",
+          "6": "'Warmed' is an action verb.",
+          "7": "'Us' is a pronoun.",
+          "8": "'Up' helps the verb (an adverb)."
+        }
+      },
+      {
+        "sentence": "The old bridge shook beneath our feet, yikes!",
+        "words": ["The", "old", "bridge", "shook", "beneath", "our", "feet,", "yikes!"],
+        "targets": [7],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Old' describes the bridge (an adjective).",
+          "2": "'Bridge' is a noun (a thing).",
+          "3": "'Shook' is the action verb.",
+          "4": "'Beneath' is a preposition.",
+          "5": "'Our' tells whose feet.",
+          "6": "'Feet' is a noun (things)."
+        }
+      },
+      {
+        "sentence": "A cold splash hit my nose, brr, and made me laugh, haha!",
+        "words": ["A", "cold", "splash", "hit", "my", "nose,", "brr,", "and", "made", "me", "laugh,", "haha!"],
+        "targets": [6, 11],
+        "hints": {
+          "0": "'A' is a little helper word.",
+          "1": "'Cold' describes the splash (an adjective).",
+          "2": "'Splash' is a noun (a thing).",
+          "3": "'Hit' is an action verb.",
+          "4": "'My' tells whose nose.",
+          "5": "'Nose' is a noun (a thing).",
+          "7": "'And' is a conjunction.",
+          "8": "'Made' is an action verb.",
+          "9": "'Me' is a pronoun.",
+          "10": "'Laugh' is a verb (action)."
+        }
+      },
+      {
+        "sentence": "The treasure chest was empty, alas, so we kept searching.",
+        "words": ["The", "treasure", "chest", "was", "empty,", "alas,", "so", "we", "kept", "searching."],
+        "targets": [5],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Treasure' describes which chest (an adjective here).",
+          "2": "'Chest' is a noun (a thing).",
+          "3": "'Was' is a quiet being verb.",
+          "4": "'Empty' describes the chest (an adjective).",
+          "6": "'So' is a conjunction.",
+          "7": "'We' is a pronoun.",
+          "8": "'Kept' is a verb.",
+          "9": "'Searching' tells what we kept doing."
+        }
+      },
+      {
+        "sentence": "We spotted the friendly dragon at last, hurrah!",
+        "words": ["We", "spotted", "the", "friendly", "dragon", "at", "last,", "hurrah!"],
+        "targets": [7],
+        "hints": {
+          "0": "'We' is a pronoun.",
+          "1": "'Spotted' is the action verb.",
+          "2": "'The' is a little helper word.",
+          "3": "'Friendly' describes the dragon (an adjective).",
+          "4": "'Dragon' is a noun (a creature).",
+          "5": "'At' is a preposition.",
+          "6": "'Last' finishes the phrase 'at last.'"
+        }
+      },
+      {
+        "sentence": "She bumped her elbow on the chair, ouch!",
+        "words": ["She", "bumped", "her", "elbow", "on", "the", "chair,", "ouch!"],
+        "targets": [7],
+        "hints": {
+          "0": "'She' is a pronoun.",
+          "1": "'Bumped' is the action verb.",
+          "2": "'Her' tells whose elbow.",
+          "3": "'Elbow' is a noun (a thing).",
+          "4": "'On' is a preposition.",
+          "5": "'The' is a little helper word.",
+          "6": "'Chair' is a noun (a thing)."
         }
       }
     ]

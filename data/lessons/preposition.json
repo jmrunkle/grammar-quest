@@ -69,64 +69,145 @@
     "fallbackHint": "Ask: Which word links a noun to show where, which way, or when?",
     "sentences": [
       {
-        "sentence": "The kitten hid under the bed.",
-        "words": ["The", "kitten", "hid", "under", "the", "bed."],
-        "targets": [3],
+        "sentence": "Under the bridge, a frog sat on a stone.",
+        "words": ["Under", "the", "bridge,", "a", "frog", "sat", "on", "a", "stone."],
+        "targets": [0, 6],
         "hints": {
-          "0": "'The' is a little helper word before 'kitten.'",
-          "1": "'Kitten' is a noun (the animal).",
-          "2": "'Hid' is the verb (the action). Look for the word showing where relative to the bed!",
-          "4": "'The' points to 'bed.'",
-          "5": "'Bed' is the noun naming the thing."
+          "1": "'The' is a little helper word before 'bridge.'",
+          "2": "'Bridge' is a noun (a thing).",
+          "3": "'A' is a little helper word before 'frog.'",
+          "4": "'Frog' is a noun (an animal).",
+          "5": "'Sat' is the verb (action).",
+          "7": "'A' is a little helper word before 'stone.'",
+          "8": "'Stone' is a noun (a thing)."
         }
       },
       {
-        "sentence": "A frog hopped into the pond.",
-        "words": ["A", "frog", "hopped", "into", "the", "pond."],
-        "targets": [3],
+        "sentence": "Beside the warm fire, the puppy slept until dawn.",
+        "words": ["Beside", "the", "warm", "fire,", "the", "puppy", "slept", "until", "dawn."],
+        "targets": [0, 7],
         "hints": {
-          "0": "'A' is a little helper word before 'frog.'",
-          "1": "'Frog' is a noun (the animal).",
-          "2": "'Hopped' is the verb (the action). Ask: Which word leads into 'the pond'?",
-          "4": "'The' is a little helper word before 'pond.'",
-          "5": "'Pond' is the noun (the place)."
+          "1": "'The' is a little helper word.",
+          "2": "'Warm' describes the fire (an adjective).",
+          "3": "'Fire' is a noun (a thing).",
+          "4": "'The' is a little helper word.",
+          "5": "'Puppy' is a noun (an animal).",
+          "6": "'Slept' is the verb (action).",
+          "8": "'Dawn' is a noun naming a time of day."
         }
       },
       {
-        "sentence": "The knight stood beside the tower.",
-        "words": ["The", "knight", "stood", "beside", "the", "tower."],
-        "targets": [3],
+        "sentence": "Into the dark woods, the knight rode with a lantern.",
+        "words": ["Into", "the", "dark", "woods,", "the", "knight", "rode", "with", "a", "lantern."],
+        "targets": [0, 7],
         "hints": {
-          "0": "'The' is a little helper word before 'knight.'",
-          "1": "'Knight' is a noun (a person).",
-          "2": "'Stood' is the verb (the action).",
-          "4": "'The' is a little helper word before 'tower.'",
-          "5": "'Tower' is a noun (a place/thing)."
+          "1": "'The' is a little helper word.",
+          "2": "'Dark' describes the woods (an adjective).",
+          "3": "'Woods' is a noun (a place).",
+          "4": "'The' is a little helper word.",
+          "5": "'Knight' is a noun (a person).",
+          "6": "'Rode' is the verb (action).",
+          "8": "'A' is a little helper word.",
+          "9": "'Lantern' is a noun (a thing)."
         }
       },
       {
-        "sentence": "Birds flew over the green hill.",
-        "words": ["Birds", "flew", "over", "the", "green", "hill."],
-        "targets": [2],
+        "sentence": "Across the green meadow, birds flew toward the river.",
+        "words": ["Across", "the", "green", "meadow,", "birds", "flew", "toward", "the", "river."],
+        "targets": [0, 6],
         "hints": {
-          "0": "'Birds' is a noun (the animals).",
-          "1": "'Flew' is the verb (the action).",
-          "3": "'The' is a little helper word before 'green hill.'",
-          "4": "'Green' describes the hill (an adjective).",
-          "5": "'Hill' is a noun (the place)."
+          "1": "'The' is a little helper word.",
+          "2": "'Green' describes the meadow (an adjective).",
+          "3": "'Meadow' is a noun (a place).",
+          "4": "'Birds' is a noun (animals).",
+          "5": "'Flew' is the verb (action).",
+          "7": "'The' is a little helper word.",
+          "8": "'River' is a noun (a place)."
         }
       },
       {
-        "sentence": "A squirrel ran between the tall trees.",
-        "words": ["A", "squirrel", "ran", "between", "the", "tall", "trees."],
-        "targets": [3],
+        "sentence": "Behind the stone wall, roses grew near the gate.",
+        "words": ["Behind", "the", "stone", "wall,", "roses", "grew", "near", "the", "gate."],
+        "targets": [0, 6],
         "hints": {
-          "0": "'A' is a little helper word before 'squirrel.'",
-          "1": "'Squirrel' is a noun (the animal).",
-          "2": "'Ran' is the verb (the action).",
-          "4": "'The' is a little helper word pointing to 'trees.'",
-          "5": "'Tall' describes the trees (an adjective).",
-          "6": "'Trees' is a noun (the things)."
+          "1": "'The' is a little helper word.",
+          "2": "'Stone' describes the wall (an adjective).",
+          "3": "'Wall' is a noun (a thing).",
+          "4": "'Roses' is a noun (things).",
+          "5": "'Grew' is the verb (action).",
+          "7": "'The' is a little helper word.",
+          "8": "'Gate' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Between the tall trees, a path wound through the valley.",
+        "words": ["Between", "the", "tall", "trees,", "a", "path", "wound", "through", "the", "valley."],
+        "targets": [0, 7],
+        "hints": {
+          "1": "'The' is a little helper word.",
+          "2": "'Tall' describes the trees (an adjective).",
+          "3": "'Trees' is a noun (things).",
+          "4": "'A' is a little helper word.",
+          "5": "'Path' is a noun (a thing).",
+          "6": "'Wound' is the verb (action).",
+          "8": "'The' is a little helper word.",
+          "9": "'Valley' is a noun (a place)."
+        }
+      },
+      {
+        "sentence": "Above the castle roof, clouds drifted over the hills.",
+        "words": ["Above", "the", "castle", "roof,", "clouds", "drifted", "over", "the", "hills."],
+        "targets": [0, 6],
+        "hints": {
+          "1": "'The' is a little helper word.",
+          "2": "'Castle' describes which roof (an adjective in this sentence).",
+          "3": "'Roof' is a noun (a thing).",
+          "4": "'Clouds' is a noun (things).",
+          "5": "'Drifted' is the verb (action).",
+          "7": "'The' is a little helper word.",
+          "8": "'Hills' is a noun (places)."
+        }
+      },
+      {
+        "sentence": "The kitten hid under the bed beside a basket.",
+        "words": ["The", "kitten", "hid", "under", "the", "bed", "beside", "a", "basket."],
+        "targets": [3, 6],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Kitten' is a noun (an animal).",
+          "2": "'Hid' is the verb (action).",
+          "4": "'The' is a little helper word.",
+          "5": "'Bed' is a noun (a thing).",
+          "7": "'A' is a little helper word.",
+          "8": "'Basket' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "A squirrel ran from the barn into the oak tree.",
+        "words": ["A", "squirrel", "ran", "from", "the", "barn", "into", "the", "oak", "tree."],
+        "targets": [3, 6],
+        "hints": {
+          "0": "'A' is a little helper word.",
+          "1": "'Squirrel' is a noun (an animal).",
+          "2": "'Ran' is the verb (action).",
+          "4": "'The' is a little helper word.",
+          "5": "'Barn' is a noun (a place).",
+          "7": "'The' is a little helper word.",
+          "8": "'Oak' describes what kind of tree (an adjective here).",
+          "9": "'Tree' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "The baker walked past the well before noon.",
+        "words": ["The", "baker", "walked", "past", "the", "well", "before", "noon."],
+        "targets": [3, 6],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Baker' is a noun (a person).",
+          "2": "'Walked' is the verb (action).",
+          "4": "'The' is a little helper word.",
+          "5": "'Well' is a noun naming the water well.",
+          "7": "'Noon' is a noun naming a time of day."
         }
       }
     ]

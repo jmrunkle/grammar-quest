@@ -119,6 +119,60 @@
           "3": "'To' shows direction. It doesn't name a person, place, thing, animal, or idea.",
           "4": "'The' points to a noun, so tap the word naming the place right after it."
         }
+      },
+      {
+        "sentence": "Knights guard the stone castle.",
+        "words": ["Knights", "guard", "the", "stone", "castle."],
+        "targets": [0, 4],
+        "hints": {
+          "1": "'Guard' tells what the knights do (a verb), not a name.",
+          "2": "'The' is a little helper word before a noun.",
+          "3": "'Stone' describes what kind of castle it is (an adjective in this sentence)."
+        }
+      },
+      {
+        "sentence": "Rabbits hop through the green forest.",
+        "words": ["Rabbits", "hop", "through", "the", "green", "forest."],
+        "targets": [0, 5],
+        "hints": {
+          "1": "'Hop' tells what the rabbits do (a verb).",
+          "2": "'Through' is a preposition showing where they hop.",
+          "3": "'The' is a little helper word pointing to 'forest.'",
+          "4": "'Green' describes the forest (an adjective)."
+        }
+      },
+      {
+        "sentence": "Dragons sleep beside the deep river.",
+        "words": ["Dragons", "sleep", "beside", "the", "deep", "river."],
+        "targets": [0, 5],
+        "hints": {
+          "1": "'Sleep' tells what the dragons do (a verb).",
+          "2": "'Beside' is a preposition showing where they sleep.",
+          "3": "'The' is a little helper word pointing to 'river.'",
+          "4": "'Deep' describes the river (an adjective)."
+        }
+      },
+      {
+        "sentence": "Bakers sell warm bread and sweet pies.",
+        "words": ["Bakers", "sell", "warm", "bread", "and", "sweet", "pies."],
+        "targets": [0, 3, 6],
+        "hints": {
+          "1": "'Sell' tells what the bakers do (a verb).",
+          "2": "'Warm' describes the bread (an adjective).",
+          "4": "'And' is a joining word (a conjunction).",
+          "5": "'Sweet' describes the pies (an adjective)."
+        }
+      },
+      {
+        "sentence": "Queens wear gold crowns at the feast.",
+        "words": ["Queens", "wear", "gold", "crowns", "at", "the", "feast."],
+        "targets": [0, 3, 6],
+        "hints": {
+          "1": "'Wear' tells what the queens do (a verb).",
+          "2": "'Gold' describes what kind of crowns (an adjective in this sentence).",
+          "4": "'At' is a preposition showing where.",
+          "5": "'The' is a little helper word before 'feast.'"
+        }
       }
     ]
   }

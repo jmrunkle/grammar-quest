@@ -126,6 +126,76 @@
           "5": "'The' is a helper word. Check the color word describing the field!",
           "7": "'Field' is a noun (a place). Ask: What kind of field?"
         }
+      },
+      {
+        "sentence": "Brave knights crossed the muddy bridge.",
+        "words": ["Brave", "knights", "crossed", "the", "muddy", "bridge."],
+        "targets": [0, 4],
+        "hints": {
+          "1": "'Knights' is a noun (people). Ask: What kind of knights?",
+          "2": "'Crossed' tells what they did (a verb).",
+          "3": "'The' is a little helper word before 'muddy bridge.'",
+          "5": "'Bridge' is a noun (a thing). Ask: What kind of bridge?"
+        }
+      },
+      {
+        "sentence": "Bright lanterns lit the quiet hall.",
+        "words": ["Bright", "lanterns", "lit", "the", "quiet", "hall."],
+        "targets": [0, 4],
+        "hints": {
+          "1": "'Lanterns' is a noun (things). Ask: What kind of lanterns?",
+          "2": "'Lit' tells what they did (a verb).",
+          "3": "'The' is a little helper word before 'quiet hall.'",
+          "5": "'Hall' is a noun (a place). Ask: What kind of hall?"
+        }
+      },
+      {
+        "sentence": "Three mice nibbled the cheese.",
+        "words": ["Three", "mice", "nibbled", "the", "cheese."],
+        "targets": [0],
+        "hints": {
+          "1": "'Mice' is a noun (animals). Ask: How many mice?",
+          "2": "'Nibbled' tells what the mice did (a verb).",
+          "3": "'The' is a little helper word pointing to 'cheese.'",
+          "4": "'Cheese' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "The warm soup tasted salty.",
+        "words": ["The", "warm", "soup", "tasted", "salty."],
+        "targets": [1, 4],
+        "hints": {
+          "0": "'The' is a little helper word before 'warm soup.'",
+          "2": "'Soup' is a noun (a thing). Notice two words paint a picture of it!",
+          "3": "'Tasted' is the linking verb connecting 'soup' to its describing word."
+        }
+      },
+      {
+        "sentence": "Ripe apples smelled sweet.",
+        "words": ["Ripe", "apples", "smelled", "sweet."],
+        "targets": [0, 3],
+        "hints": {
+          "1": "'Apples' is a noun (things). Ask: What kind of apples?",
+          "2": "'Smelled' is the linking verb connecting 'apples' to 'sweet.'"
+        }
+      },
+      {
+        "sentence": "Heavy clouds turned dark.",
+        "words": ["Heavy", "clouds", "turned", "dark."],
+        "targets": [0, 3],
+        "hints": {
+          "1": "'Clouds' is a noun (things). Look for the words describing them!",
+          "2": "'Turned' is a linking verb connecting 'clouds' to 'dark.'"
+        }
+      },
+      {
+        "sentence": "Soft blankets feel cozy.",
+        "words": ["Soft", "blankets", "feel", "cozy."],
+        "targets": [0, 3],
+        "hints": {
+          "1": "'Blankets' is a noun (things). Ask: What kind of blankets?",
+          "2": "'Feel' is a linking verb connecting 'blankets' to 'cozy.'"
+        }
       }
     ]
   }

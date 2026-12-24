@@ -114,6 +114,99 @@
           "1": "'Apples' is the noun (the things). Look for the quiet being verb that brings the sentence alive!",
           "3": "'Ripe' describes the apples—it's an adjective. Tap the quiet being word right before it!"
         }
+      },
+      {
+        "sentence": "Open the heavy door and step inside.",
+        "words": ["Open", "the", "heavy", "door", "and", "step", "inside."],
+        "targets": [0, 5],
+        "hints": {
+          "1": "'The' is a little helper word pointing to 'door.'",
+          "2": "'Heavy' describes the door (an adjective).",
+          "3": "'Door' is a noun (a thing).",
+          "4": "'And' is a joining word (a conjunction).",
+          "6": "'Inside' tells where to step (an adverb)."
+        }
+      },
+      {
+        "sentence": "Climb the tall ladder and ring the bell.",
+        "words": ["Climb", "the", "tall", "ladder", "and", "ring", "the", "bell."],
+        "targets": [0, 5],
+        "hints": {
+          "1": "'The' is a little helper word.",
+          "2": "'Tall' describes the ladder (an adjective).",
+          "3": "'Ladder' is a noun (a thing).",
+          "4": "'And' is a conjunction joining two actions.",
+          "6": "'The' is a little helper word.",
+          "7": "'Bell' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Carry this basket and share the fruit.",
+        "words": ["Carry", "this", "basket", "and", "share", "the", "fruit."],
+        "targets": [0, 4],
+        "hints": {
+          "1": "'This' points to which basket (an adjective).",
+          "2": "'Basket' is a noun (a thing).",
+          "3": "'And' is a conjunction joining two actions.",
+          "5": "'The' is a little helper word.",
+          "6": "'Fruit' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Listen closely and watch the bright stars.",
+        "words": ["Listen", "closely", "and", "watch", "the", "bright", "stars."],
+        "targets": [0, 3],
+        "hints": {
+          "1": "'Closely' tells how to listen (an adverb).",
+          "2": "'And' is a conjunction joining two actions.",
+          "4": "'The' is a little helper word.",
+          "5": "'Bright' describes the stars (an adjective).",
+          "6": "'Stars' is a noun (things)."
+        }
+      },
+      {
+        "sentence": "The puppy chased the ball and jumped high.",
+        "words": ["The", "puppy", "chased", "the", "ball", "and", "jumped", "high."],
+        "targets": [2, 6],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Puppy' is a noun (an animal).",
+          "3": "'The' is a little helper word.",
+          "4": "'Ball' is a noun (a thing).",
+          "5": "'And' is a conjunction.",
+          "7": "'High' tells how high it jumped (an adverb)."
+        }
+      },
+      {
+        "sentence": "The baker mixed dough and baked bread.",
+        "words": ["The", "baker", "mixed", "dough", "and", "baked", "bread."],
+        "targets": [2, 5],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Baker' is a noun (a person).",
+          "3": "'Dough' is a noun (a thing).",
+          "4": "'And' is a conjunction.",
+          "6": "'Bread' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "The campfire glows and crackles.",
+        "words": ["The", "campfire", "glows", "and", "crackles."],
+        "targets": [2, 4],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Campfire' is a noun (a thing).",
+          "3": "'And' is a conjunction joining two verbs."
+        }
+      },
+      {
+        "sentence": "Sing happily and dance.",
+        "words": ["Sing", "happily", "and", "dance."],
+        "targets": [0, 3],
+        "hints": {
+          "1": "'Happily' tells how to sing (an adverb).",
+          "2": "'And' is a conjunction joining two action verbs."
+        }
       }
     ]
   }
