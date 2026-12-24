@@ -370,7 +370,7 @@ export function renderTagDrill(
     const targetCount = item.targets.length;
     const progressPct = Math.round((currentIndex / total) * 100);
     const accent = item.lesson?.accent || (isMixedReview ? 'gold' : 'royal-blue');
-    const iconName = item.lesson?.icon || 'bridge';
+    const iconName = isMixedReview ? 'bridge' : (item.lesson?.icon || 'shield');
 
     const speakBtn = speech.isSupported()
       ? `<button type="button" class="btn btn-parchment" id="tag-speak-btn" aria-label="Read sentence aloud">

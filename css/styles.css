@@ -1318,7 +1318,8 @@ button {
   }
 
   .brand-title {
-    font-size: 1.15rem;
+    font-size: 1.08rem;
+    white-space: nowrap;
   }
 
   .brand-sub {
@@ -1326,13 +1327,28 @@ button {
   }
 
   .brand-icon {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-actions {
+    gap: 6px;
   }
 
   .btn {
-    padding: 10px 13px;
-    font-size: 0.94rem;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  #header-rule-btn {
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  #header-rule-btn .btn-icon-slot {
+    width: 18px;
+    height: 18px;
   }
 
   #sound-btn-label {
@@ -1340,7 +1356,7 @@ button {
   }
 
   .btn-sound {
-    padding: 8px 11px;
+    padding: 8px 10px;
   }
 
   .quest-main {
