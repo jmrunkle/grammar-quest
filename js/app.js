@@ -148,15 +148,55 @@ const ICONS = {
   star: `<svg class="svg-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
     <polygon points="12,2.5 14.9,8.4 21.4,9.3 16.7,13.9 17.8,20.4 12,17.3 6.2,20.4 7.3,13.9 2.6,9.3 9.1,8.4" fill="#E8B85B" stroke="#2C1E14" stroke-width="1.6" stroke-linejoin="round"/>
   </svg>`,
+
+  crown: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 46 L14 20 L25 32 L32 14 L39 32 L50 20 L54 46 Z" fill="#E8B85B" stroke="#2C1E14" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="10" y="45" width="44" height="8" rx="3" fill="#C88A2B" stroke="#2C1E14" stroke-width="2.6"/>
+    <circle cx="14" cy="18" r="3.6" fill="#B83B2A" stroke="#2C1E14" stroke-width="1.8"/>
+    <circle cx="32" cy="12" r="4" fill="#2B4C7E" stroke="#2C1E14" stroke-width="1.8"/>
+    <circle cx="50" cy="18" r="3.6" fill="#2E6F40" stroke="#2C1E14" stroke-width="1.8"/>
+    <circle cx="24" cy="49" r="2.2" fill="#FFFDF5"/>
+    <circle cx="32" cy="49" r="2.2" fill="#FFFDF5"/>
+    <circle cx="40" cy="49" r="2.2" fill="#FFFDF5"/>
+  </svg>`,
 };
 
-// Default persisted state
-function defaultState() {
+const PROFILE_AVATARS = ['dragon', 'shield', 'sword', 'lantern', 'gem', 'crown'];
+const PRESET_NAMES = ['Brave Knight', 'Dragon Rider', 'Star Explorer', 'Wise Owl'];
+
+function createProfile({ id, name = 'Explorer', avatar = 'dragon', completedRealms = {}, realmAttempts = {}, mixedReview, keepChallenge } = {}) {
   return {
-    completedRealms: {},
-    realmAttempts: {},
-    mixedReview: { bestAccuracy: 0, completedCount: 0 },
+    id: id || `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    name: String(name || 'Explorer').trim().slice(0, 20) || 'Explorer',
+    avatar: PROFILE_AVATARS.includes(avatar) ? avatar : 'dragon',
+    createdAt: new Date().toISOString(),
+    completedRealms: completedRealms && typeof completedRealms === 'object' ? completedRealms : {},
+    realmAttempts: realmAttempts && typeof realmAttempts === 'object' ? realmAttempts : {},
+    mixedReview:
+      mixedReview && typeof mixedReview === 'object'
+        ? {
+            bestAccuracy: Number(mixedReview.bestAccuracy) || 0,
+            completedCount: Number(mixedReview.completedCount) || 0,
+          }
+        : { bestAccuracy: 0, completedCount: 0 },
+    keepChallenge:
+      keepChallenge && typeof keepChallenge === 'object'
+        ? {
+            bestAccuracy: Number(keepChallenge.bestAccuracy) || 0,
+            completedCount: Number(keepChallenge.completedCount) || 0,
+          }
+        : { bestAccuracy: 0, completedCount: 0 },
+  };
+}
+
+// Default persisted state (v2 multi-profile schema)
+function defaultState() {
+  const starter = createProfile({ id: 'p_default', name: 'Explorer', avatar: 'dragon' });
+  return {
+    version: 2,
+    activeProfileId: starter.id,
     muted: false,
+    profiles: [starter],
   };
 }
 
@@ -165,27 +205,50 @@ function loadState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return {
-      completedRealms:
-        parsed && typeof parsed.completedRealms === 'object' && parsed.completedRealms
-          ? parsed.completedRealms
-          : {},
-      realmAttempts:
-        parsed && typeof parsed.realmAttempts === 'object' && parsed.realmAttempts
-          ? parsed.realmAttempts
-          : {},
-      mixedReview:
-        parsed && typeof parsed.mixedReview === 'object' && parsed.mixedReview
-          ? {
-              bestAccuracy: Number(parsed.mixedReview.bestAccuracy) || 0,
-              completedCount: Number(parsed.mixedReview.completedCount) || 0,
-            }
-          : { bestAccuracy: 0, completedCount: 0 },
-      muted: Boolean(parsed && parsed.muted),
+    if (!parsed || typeof parsed !== 'object') return defaultState();
+
+    // v2 multi-profile format
+    if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+      const profiles = parsed.profiles.map((p) => createProfile(p));
+      const activeExists = profiles.some((p) => p.id === parsed.activeProfileId);
+      return {
+        version: 2,
+        activeProfileId: activeExists ? parsed.activeProfileId : profiles[0].id,
+        muted: Boolean(parsed.muted),
+        profiles,
+      };
+    }
+
+    // Seamless migration from v1 single-user format
+    const migrated = createProfile({
+      id: 'p_default',
+      name: 'Explorer',
+      avatar: 'dragon',
+      completedRealms: parsed.completedRealms,
+      realmAttempts: parsed.realmAttempts,
+      mixedReview: parsed.mixedReview,
+      keepChallenge: parsed.keepChallenge,
+    });
+    const next = {
+      version: 2,
+      activeProfileId: migrated.id,
+      muted: Boolean(parsed.muted),
+      profiles: [migrated],
     };
+    saveState(next);
+    return next;
   } catch {
     return defaultState();
   }
+}
+
+function getActiveProfile() {
+  let profile = state.profiles.find((p) => p.id === state.activeProfileId);
+  if (!profile) {
+    profile = state.profiles[0];
+    state.activeProfileId = profile.id;
+  }
+  return profile;
 }
 
 function saveState(nextState) {
@@ -203,12 +266,17 @@ const lessonCache = new Map();
 let activeCleanup = null;
 let activeRuleLesson = null;
 let lastFocusedBeforeModal = null;
+let lastFocusedBeforeProfileModal = null;
 let resetConfirmTimer = null;
 
 // DOM references
 const appRoot = document.getElementById('app-root');
 const ruleModalRoot = document.getElementById('rule-modal-root');
+const profileModalRoot = document.getElementById('profile-modal-root');
 const homeBtn = document.getElementById('home-btn');
+const profileBtn = document.getElementById('profile-btn');
+const profileBtnIcon = document.getElementById('profile-btn-icon');
+const profileBtnLabel = document.getElementById('profile-btn-label');
 const headerRuleBtn = document.getElementById('header-rule-btn');
 const soundToggleBtn = document.getElementById('sound-toggle-btn');
 const soundBtnIcon = document.getElementById('sound-btn-icon');
@@ -218,6 +286,13 @@ const resetProgressBtn = document.getElementById('reset-progress-btn');
 // Populate static header icons
 document.getElementById('brand-icon').innerHTML = ICONS.shield;
 document.getElementById('rule-btn-icon').innerHTML = ICONS.scroll;
+
+function syncProfileButton() {
+  const profile = getActiveProfile();
+  profileBtnIcon.innerHTML = ICONS[profile.avatar] || ICONS.dragon;
+  profileBtnLabel.textContent = profile.name;
+  profileBtn.setAttribute('aria-label', `Active explorer: ${profile.name}. Tap to switch or add a profile.`);
+}
 
 // Audio helper
 const sound = createSoundFX(state.muted, (muted) => {
@@ -259,11 +334,12 @@ function buildRuleSpeechText(lesson) {
 // ==================== Unlock Logic ====================
 function isRealmUnlocked(index) {
   if (index === 0) return true;
+  const profile = getActiveProfile();
   const current = lessonRegistry[index];
   const prev = lessonRegistry[index - 1];
   return Boolean(
-    (prev && state.completedRealms[prev.id]) ||
-    (current && state.completedRealms[current.id])
+    (prev && profile.completedRealms[prev.id]) ||
+    (current && profile.completedRealms[current.id])
   );
 }
 
@@ -379,19 +455,264 @@ function closeRuleModal() {
   }
 }
 
+// ==================== Profile Switcher Modal ====================
+function openProfileModal(mode = 'list') {
+  closeRuleModal();
+  lastFocusedBeforeProfileModal = document.activeElement;
+  let pendingDeleteId = null;
+  let pendingDeleteTimer = null;
+
+  function renderProfileModalContent(viewMode) {
+    const active = getActiveProfile();
+    const totalRealms = lessonRegistry.length;
+
+    if (viewMode === 'create' || viewMode === 'edit') {
+      const isEdit = viewMode === 'edit';
+      let selectedAvatar = isEdit ? active.avatar : 'crown';
+      const initialName = isEdit ? active.name : '';
+
+      const avatarButtons = PROFILE_AVATARS.map(
+        (iconKey) => `
+          <button
+            type="button"
+            class="avatar-option ${iconKey === selectedAvatar ? 'is-selected' : ''}"
+            data-avatar="${iconKey}"
+            aria-label="Choose ${iconKey} avatar"
+            aria-pressed="${iconKey === selectedAvatar}"
+          >
+            ${ICONS[iconKey]}
+          </button>`
+      ).join('');
+
+      const presetButtons = PRESET_NAMES.map(
+        (preset) => `<button type="button" class="preset-chip" data-preset-name="${escapeHtml(preset)}">${escapeHtml(preset)}</button>`
+      ).join('');
+
+      profileModalRoot.innerHTML = `
+        <div class="scroll-card modal-panel" data-accent="gold">
+          <div class="scroll-header">
+            <div class="scroll-badge-row">
+              <div class="scroll-icon-box" aria-hidden="true">${ICONS[selectedAvatar]}</div>
+              <div>
+                <div class="scroll-kicker">Explorer Hall</div>
+                <h2 class="scroll-title" id="profile-modal-title">${isEdit ? 'Edit Explorer' : 'New Explorer'}</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-form">
+            <label class="examples-label" for="profile-name-input">Explorer Name</label>
+            <input
+              id="profile-name-input"
+              class="profile-input"
+              type="text"
+              maxlength="20"
+              placeholder="Pick a name below or type one"
+              value="${escapeHtml(initialName)}"
+              autocomplete="off"
+            >
+
+            <div class="examples-label" style="margin-top: 12px;">Quick Names (No typing needed!)</div>
+            <div class="preset-chips">${presetButtons}</div>
+
+            <div class="examples-label" style="margin-top: 16px;">Choose an Emblem</div>
+            <div class="avatar-picker" role="group" aria-label="Choose explorer emblem">${avatarButtons}</div>
+          </div>
+
+          <div class="scroll-actions" style="margin-top: 20px;">
+            <button type="button" class="btn btn-subtle" id="profile-form-cancel-btn">Cancel</button>
+            <button type="button" class="btn btn-primary btn-lg" id="profile-form-save-btn">
+              ${isEdit ? 'Save Explorer' : 'Add Explorer →'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const nameInput = profileModalRoot.querySelector('#profile-name-input');
+      const avatarBtns = Array.from(profileModalRoot.querySelectorAll('.avatar-option'));
+      const headerIcon = profileModalRoot.querySelector('.scroll-icon-box');
+
+      avatarBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedAvatar = btn.dataset.avatar;
+          avatarBtns.forEach((b) => {
+            const selected = b.dataset.avatar === selectedAvatar;
+            b.classList.toggle('is-selected', selected);
+            b.setAttribute('aria-pressed', String(selected));
+          });
+          headerIcon.innerHTML = ICONS[selectedAvatar] || ICONS.dragon;
+        });
+      });
+
+      profileModalRoot.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          nameInput.value = chip.dataset.presetName;
+        });
+      });
+
+      profileModalRoot.querySelector('#profile-form-cancel-btn').addEventListener('click', () => {
+        renderProfileModalContent('list');
+      });
+
+      profileModalRoot.querySelector('#profile-form-save-btn').addEventListener('click', () => {
+        const cleaned = nameInput.value.trim().slice(0, 20) || 'Explorer';
+        if (isEdit) {
+          active.name = cleaned;
+          active.avatar = selectedAvatar;
+        } else {
+          const created = createProfile({ name: cleaned, avatar: selectedAvatar });
+          state.profiles.push(created);
+          state.activeProfileId = created.id;
+        }
+        saveState(state);
+        syncProfileButton();
+        closeProfileModal();
+        renderMap();
+      });
+
+      return;
+    }
+
+    const rows = state.profiles
+      .map((profile) => {
+        const isCurrent = profile.id === active.id;
+        const shields = lessonRegistry.filter((l) => Boolean(profile.completedRealms[l.id])).length;
+        const isConfirmingDelete = pendingDeleteId === profile.id;
+        const deleteBtn =
+          state.profiles.length > 1
+            ? `<button
+                 type="button"
+                 class="btn btn-subtle profile-del-btn ${isConfirmingDelete ? 'is-confirm' : ''}"
+                 data-delete-profile="${escapeHtml(profile.id)}"
+               >
+                 ${isConfirmingDelete ? 'Tap again' : 'Remove'}
+               </button>`
+            : '';
+
+        return `
+          <div class="profile-row ${isCurrent ? 'is-active' : ''}">
+            <div class="profile-row-avatar" aria-hidden="true">${ICONS[profile.avatar] || ICONS.dragon}</div>
+            <div class="profile-row-info">
+              <div class="profile-row-name">
+                ${escapeHtml(profile.name)}
+                ${isCurrent ? '<span class="pill pill-status-done">Playing</span>' : ''}
+              </div>
+              <div class="profile-row-stats">${shields}/${totalRealms} Shields</div>
+            </div>
+            <div class="profile-row-actions">
+              ${
+                isCurrent
+                  ? `<button type="button" class="btn btn-parchment" id="profile-edit-current-btn">Edit</button>`
+                  : `<button type="button" class="btn btn-primary" data-switch-profile="${escapeHtml(profile.id)}">Switch</button>`
+              }
+              ${deleteBtn}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    profileModalRoot.innerHTML = `
+      <div class="scroll-card modal-panel" data-accent="gold">
+        <div class="scroll-header">
+          <div class="scroll-badge-row">
+            <div class="scroll-icon-box" aria-hidden="true">${ICONS.crown}</div>
+            <div>
+              <div class="scroll-kicker">Explorer Hall</div>
+              <h2 class="scroll-title" id="profile-modal-title">Choose Your Explorer</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-list" role="list">
+          ${rows}
+        </div>
+
+        <div class="scroll-actions" style="margin-top: 20px;">
+          <button type="button" class="btn btn-gold" id="profile-add-new-btn">+ Add Explorer</button>
+          <button type="button" class="btn btn-primary btn-lg" id="profile-close-btn">Done</button>
+        </div>
+      </div>
+    `;
+
+    profileModalRoot.querySelector('#profile-close-btn').addEventListener('click', closeProfileModal);
+    profileModalRoot.querySelector('#profile-add-new-btn').addEventListener('click', () => {
+      renderProfileModalContent('create');
+    });
+
+    const editBtn = profileModalRoot.querySelector('#profile-edit-current-btn');
+    if (editBtn) {
+      editBtn.addEventListener('click', () => renderProfileModalContent('edit'));
+    }
+
+    profileModalRoot.querySelectorAll('[data-switch-profile]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeProfileId = btn.dataset.switchProfile;
+        saveState(state);
+        syncProfileButton();
+        closeProfileModal();
+        renderMap();
+      });
+    });
+
+    profileModalRoot.querySelectorAll('[data-delete-profile]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.deleteProfile;
+        if (pendingDeleteId === targetId) {
+          window.clearTimeout(pendingDeleteTimer);
+          pendingDeleteId = null;
+          state.profiles = state.profiles.filter((p) => p.id !== targetId);
+          if (state.activeProfileId === targetId) {
+            state.activeProfileId = state.profiles[0].id;
+          }
+          saveState(state);
+          syncProfileButton();
+          renderMap();
+          renderProfileModalContent('list');
+        } else {
+          pendingDeleteId = targetId;
+          if (pendingDeleteTimer) window.clearTimeout(pendingDeleteTimer);
+          renderProfileModalContent('list');
+          pendingDeleteTimer = window.setTimeout(() => {
+            pendingDeleteId = null;
+            if (!profileModalRoot.classList.contains('hidden')) {
+              renderProfileModalContent('list');
+            }
+          }, 4000);
+        }
+      });
+    });
+  }
+
+  profileModalRoot.classList.remove('hidden');
+  renderProfileModalContent(mode);
+  const focusEl = profileModalRoot.querySelector('#profile-close-btn, #profile-name-input');
+  if (focusEl) focusEl.focus();
+}
+
+function closeProfileModal() {
+  if (profileModalRoot.classList.contains('hidden')) return;
+  profileModalRoot.classList.add('hidden');
+  profileModalRoot.innerHTML = '';
+  if (lastFocusedBeforeProfileModal && typeof lastFocusedBeforeProfileModal.focus === 'function') {
+    lastFocusedBeforeProfileModal.focus({ preventScroll: true });
+  }
+}
+
 // ==================== Views ====================
 function renderMap() {
   clearActiveView();
   closeRuleModal();
   setHeaderRuleButton(false, null);
 
-  const earnedCount = lessonRegistry.filter((l) => Boolean(state.completedRealms[l.id])).length;
+  const profile = getActiveProfile();
+  const earnedCount = lessonRegistry.filter((l) => Boolean(profile.completedRealms[l.id])).length;
   const unlockedEntries = getUnlockedEntries();
   const bridgeUnlocked = isMixedReviewUnlocked();
 
   const shelfSlots = lessonRegistry
     .map((entry) => {
-      const earned = Boolean(state.completedRealms[entry.id]);
+      const earned = Boolean(profile.completedRealms[entry.id]);
       return `
         <span class="shield-slot ${earned ? 'is-earned' : 'is-empty'}">
           <span class="shield-slot-icon" aria-hidden="true">${earned ? ICONS.shield : ICONS.shieldEmpty}</span>
@@ -404,11 +725,11 @@ function renderMap() {
   const realmsMarkup = lessonRegistry
     .map((entry, idx) => {
       const unlocked = isRealmUnlocked(idx);
-      const record = state.completedRealms[entry.id];
+      const record = profile.completedRealms[entry.id];
       const completed = Boolean(record);
 
       let statusPill;
-      const attemptRecord = state.realmAttempts[entry.id];
+      const attemptRecord = profile.realmAttempts[entry.id];
       if (completed) {
         statusPill = `<span class="pill pill-status-done">Shield Earned • Best ${record.bestAccuracy}%</span>`;
       } else if (unlocked && attemptRecord && attemptRecord.attempts > 0) {
@@ -460,8 +781,8 @@ function renderMap() {
 
   const bridgeNames = unlockedEntries.map((e) => e.realmName).join(' & ');
   const bridgeStatus = bridgeUnlocked
-    ? state.mixedReview.completedCount > 0
-      ? `<span class="pill pill-status-done">Crossed ${state.mixedReview.completedCount}× • Best ${state.mixedReview.bestAccuracy}%</span>`
+    ? profile.mixedReview.completedCount > 0
+      ? `<span class="pill pill-status-done">Crossed ${profile.mixedReview.completedCount}× • Best ${profile.mixedReview.bestAccuracy}%</span>`
       : `<span class="pill pill-status-ready">Open to Cross!</span>`
     : `<span class="pill pill-status-locked">Unlock 2 Realms</span>`;
 
@@ -504,13 +825,13 @@ function renderMap() {
     <div class="view-stack">
       <section class="map-hero">
         <div>
-          <span class="hero-eyebrow">Medieval Grammar Adventure • Parts of Speech</span>
+          <span class="hero-eyebrow">Welcome back, ${escapeHtml(profile.name)} • Parts of Speech</span>
           <h1 class="hero-title">Road to the Dragon's Keep</h1>
           <p class="hero-desc">
             Travel across each realm, master its Rule Card, and earn every Quest Shield on your way to the Dragon's Bridge!
           </p>
-          <div class="shield-shelf" aria-label="Quest Shields earned">
-            <span class="shield-shelf-label">Shields (${earnedCount}/${lessonRegistry.length}):</span>
+          <div class="shield-shelf" aria-label="${escapeHtml(profile.name)}'s Quest Shields earned">
+            <span class="shield-shelf-label">${escapeHtml(profile.name)}'s Shields (${earnedCount}/${lessonRegistry.length}):</span>
             ${shelfSlots}
           </div>
         </div>
@@ -727,7 +1048,7 @@ function startTagStage(lesson, sortResult) {
           missedSort: sortResult.missedItems || [],
           missedTag: tagResult.missedItems || [],
           isAfterQuickReview: false,
-          alreadyMastered: Boolean(state.completedRealms[lesson.id]),
+          alreadyMastered: Boolean(getActiveProfile().completedRealms[lesson.id]),
         });
       }
     },
@@ -735,8 +1056,9 @@ function startTagStage(lesson, sortResult) {
 }
 
 function recordAttempt(lessonId, accuracy) {
-  const prev = state.realmAttempts[lessonId] || { bestAccuracy: 0, attempts: 0 };
-  state.realmAttempts[lessonId] = {
+  const profile = getActiveProfile();
+  const prev = profile.realmAttempts[lessonId] || { bestAccuracy: 0, attempts: 0 };
+  profile.realmAttempts[lessonId] = {
     bestAccuracy: Math.max(prev.bestAccuracy, accuracy),
     attempts: prev.attempts + 1,
   };
@@ -744,11 +1066,12 @@ function recordAttempt(lessonId, accuracy) {
 }
 
 function handleRealmPass(lesson, firstTryCorrect, total, accuracy, viaQuickReview) {
-  const wasCompleted = Boolean(state.completedRealms[lesson.id]);
+  const profile = getActiveProfile();
+  const wasCompleted = Boolean(profile.completedRealms[lesson.id]);
   const hadBridgeBefore = isMixedReviewUnlocked();
-  const prevRecord = state.completedRealms[lesson.id] || { bestAccuracy: 0, completedCount: 0 };
+  const prevRecord = profile.completedRealms[lesson.id] || { bestAccuracy: 0, completedCount: 0 };
 
-  state.completedRealms[lesson.id] = {
+  profile.completedRealms[lesson.id] = {
     bestAccuracy: Math.max(prevRecord.bestAccuracy, accuracy),
     completedCount: prevRecord.completedCount + 1,
     completedAt: new Date().toISOString(),
@@ -845,7 +1168,7 @@ function startQuickReview(lesson, missedSort = [], missedTag = []) {
         missedSort: sortRes.missedItems || [],
         missedTag: tagRes.missedItems || [],
         isAfterQuickReview: true,
-        alreadyMastered: Boolean(state.completedRealms[lesson.id]),
+        alreadyMastered: Boolean(getActiveProfile().completedRealms[lesson.id]),
       });
     }
   };
@@ -1043,10 +1366,11 @@ async function startMixedReview() {
       },
       onBackToMap: renderMap,
       onComplete: (tagResult) => {
+        const profile = getActiveProfile();
         const accuracy = Math.round((tagResult.firstTryCorrect / tagResult.total) * 100);
-        state.mixedReview = {
-          bestAccuracy: Math.max(state.mixedReview.bestAccuracy, accuracy),
-          completedCount: state.mixedReview.completedCount + 1,
+        profile.mixedReview = {
+          bestAccuracy: Math.max(profile.mixedReview.bestAccuracy, accuracy),
+          completedCount: profile.mixedReview.completedCount + 1,
         };
         saveState(state);
 
@@ -1184,6 +1508,10 @@ homeBtn.addEventListener('click', () => {
   }
 });
 
+profileBtn.addEventListener('click', () => {
+  openProfileModal('list');
+});
+
 headerRuleBtn.addEventListener('click', () => {
   if (activeRuleLesson) {
     openRuleModal(activeRuleLesson);
@@ -1200,28 +1528,38 @@ ruleModalRoot.addEventListener('click', (event) => {
   }
 });
 
+profileModalRoot.addEventListener('click', (event) => {
+  if (event.target === profileModalRoot) {
+    closeProfileModal();
+  }
+});
+
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !ruleModalRoot.classList.contains('hidden')) {
-    closeRuleModal();
+  if (event.key === 'Escape') {
+    if (!ruleModalRoot.classList.contains('hidden')) {
+      closeRuleModal();
+    } else if (!profileModalRoot.classList.contains('hidden')) {
+      closeProfileModal();
+    }
   }
 });
 
 resetProgressBtn.addEventListener('click', () => {
+  const profile = getActiveProfile();
   if (resetProgressBtn.classList.contains('is-confirm')) {
     window.clearTimeout(resetConfirmTimer);
     resetConfirmTimer = null;
     resetProgressBtn.classList.remove('is-confirm');
     resetProgressBtn.textContent = 'Reset Progress';
-    const fresh = defaultState();
-    fresh.muted = state.muted;
-    state.completedRealms = fresh.completedRealms;
-    state.realmAttempts = fresh.realmAttempts;
-    state.mixedReview = fresh.mixedReview;
+    profile.completedRealms = {};
+    profile.realmAttempts = {};
+    profile.mixedReview = { bestAccuracy: 0, completedCount: 0 };
+    profile.keepChallenge = { bestAccuracy: 0, completedCount: 0 };
     saveState(state);
     renderMap();
   } else {
     resetProgressBtn.classList.add('is-confirm');
-    resetProgressBtn.textContent = 'Tap again to reset';
+    resetProgressBtn.textContent = `Reset ${profile.name}'s progress?`;
     resetConfirmTimer = window.setTimeout(() => {
       resetProgressBtn.classList.remove('is-confirm');
       resetProgressBtn.textContent = 'Reset Progress';
@@ -1232,6 +1570,7 @@ resetProgressBtn.addEventListener('click', () => {
 // ==================== Boot ====================
 async function init() {
   syncSoundButton();
+  syncProfileButton();
   try {
     const response = await fetch(REGISTRY_URL);
     if (!response.ok) {

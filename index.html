@@ -22,6 +22,10 @@
         </button>
 
         <nav class="header-actions" aria-label="Quest controls">
+          <button id="profile-btn" class="btn btn-profile" type="button" aria-label="Switch explorer profile">
+            <span class="btn-icon-slot" id="profile-btn-icon" aria-hidden="true"></span>
+            <span class="btn-label" id="profile-btn-label">Explorer</span>
+          </button>
           <button id="header-rule-btn" class="btn btn-parchment hidden" type="button" aria-label="Open Rule Card">
             <span class="btn-icon-slot" id="rule-btn-icon" aria-hidden="true"></span>
             <span class="btn-label">Rule Card</span>
@@ -52,6 +56,7 @@
   </div>
 
   <div id="rule-modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title"></div>
+  <div id="profile-modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title"></div>
 
   <script type="module" src="js/app.js"></script>
 </body>
