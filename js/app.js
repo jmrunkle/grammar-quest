@@ -303,7 +303,7 @@ function openRuleModal(lesson) {
         <div class="scroll-badge-row">
           <div class="scroll-icon-box" aria-hidden="true">${ICONS[lesson.icon] || ICONS.scroll}</div>
           <div>
-            <div class="scroll-kicker">Lesson ${escapeHtml(lesson.lessonNumber)} • ${escapeHtml(lesson.subtitle)}</div>
+            <div class="scroll-kicker">${escapeHtml(lesson.realmName)} • ${escapeHtml(lesson.subtitle)}</div>
             <h2 class="scroll-title" id="rule-modal-title">${escapeHtml(lesson.title)} — Rule Card</h2>
           </div>
         </div>
@@ -430,7 +430,7 @@ function renderMap() {
 
           <div class="realm-body">
             <div class="realm-meta">
-              <span class="pill pill-lesson">Lesson ${escapeHtml(entry.lessonNumber)}</span>
+              <span class="pill pill-lesson">Realm ${idx + 1}</span>
               ${statusPill}
             </div>
             <h3 class="realm-name">${escapeHtml(entry.realmName)}</h3>
@@ -492,7 +492,7 @@ function renderMap() {
     <div class="view-stack">
       <section class="map-hero">
         <div>
-          <span class="hero-eyebrow">CLAA ELA-051 • Parts of Speech</span>
+          <span class="hero-eyebrow">Medieval Grammar Adventure • Parts of Speech</span>
           <h1 class="hero-title">Road to the Dragon's Keep</h1>
           <p class="hero-desc">
             Travel across each realm, master its Rule Card, and earn every Quest Shield on your way to the Dragon's Bridge!
@@ -560,7 +560,7 @@ function renderIntroScroll(lesson) {
           <div class="scroll-badge-row">
             <div class="scroll-icon-box" aria-hidden="true">${ICONS[lesson.icon] || ICONS.scroll}</div>
             <div>
-              <div class="scroll-kicker">${escapeHtml(lesson.realmName)} • Lesson ${escapeHtml(lesson.lessonNumber)}</div>
+              <div class="scroll-kicker">${escapeHtml(lesson.realmName)} • ${escapeHtml(lesson.subtitle)}</div>
               <h1 class="scroll-title">${escapeHtml(lesson.title)}: ${escapeHtml(lesson.subtitle)}</h1>
             </div>
           </div>
@@ -851,7 +851,7 @@ function renderVictory({
     <div class="view-stack" data-accent="${escapeHtml(isMixedReview ? 'gold' : lesson.accent || 'gold')}">
       <section class="scroll-card center-card">
         <div class="victory-crest shield-pop" aria-hidden="true">${isMixedReview ? ICONS.gem : ICONS.shield}</div>
-        <div class="scroll-kicker">${isMixedReview ? 'Mixed Review Complete' : `Lesson ${escapeHtml(lesson.lessonNumber)} Complete`}</div>
+        <div class="scroll-kicker">${isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
         <h1 class="scroll-title">${escapeHtml(title)}</h1>
         <p class="rule-summary">${escapeHtml(subtitle)}</p>
 
