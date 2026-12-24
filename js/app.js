@@ -159,6 +159,43 @@ const ICONS = {
     <circle cx="32" cy="49" r="2.2" fill="#FFFDF5"/>
     <circle cx="40" cy="49" r="2.2" fill="#FFFDF5"/>
   </svg>`,
+
+  mirror: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="32" cy="25" rx="15" ry="18" fill="#1F6E78" stroke="#2C1E14" stroke-width="2.6"/>
+    <ellipse cx="32" cy="25" rx="10.5" ry="13.5" fill="#D5EEF2" stroke="#E8B85B" stroke-width="2"/>
+    <path d="M26 17 L32 13 M25 24 L35 18" stroke="#FFFDF5" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M28 43 L27 56 H37 L36 43 Z" fill="#C88A2B" stroke="#2C1E14" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="32" cy="49" r="2.2" fill="#FFFDF5"/>
+  </svg>`,
+
+  feather: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M49 11 C34 11 20 22 18 40 L26 46 C42 44 53 30 53 15 C53 12 51.5 11 49 11 Z" fill="#8C5999" stroke="#2C1E14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M12 53 L47 16" stroke="#FAF3E0" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M28 24 L29 34 M36 18 L37 28" stroke="#E4C8EC" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="13" cy="52" r="2.4" fill="#2C1E14"/>
+  </svg>`,
+
+  compass: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="32" cy="32" r="22" fill="#FBF0D3" stroke="#A6631B" stroke-width="4.5"/>
+    <circle cx="32" cy="32" r="22" stroke="#2C1E14" stroke-width="2.4"/>
+    <polygon points="32,14 38,32 32,30 26,32" fill="#B83B2A" stroke="#2C1E14" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="32,50 38,32 32,34 26,32" fill="#2B4C7E" stroke="#2C1E14" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="3.4" fill="#E8B85B" stroke="#2C1E14" stroke-width="1.6"/>
+  </svg>`,
+
+  knot: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="22" width="26" height="20" rx="10" fill="none" stroke="#3C4B8C" stroke-width="7"/>
+    <rect x="10" y="22" width="26" height="20" rx="10" fill="none" stroke="#2C1E14" stroke-width="1.8"/>
+    <rect x="28" y="22" width="26" height="20" rx="10" fill="none" stroke="#C88A2B" stroke-width="7"/>
+    <rect x="28" y="22" width="26" height="20" rx="10" fill="none" stroke="#2C1E14" stroke-width="1.8"/>
+  </svg>`,
+
+  horn: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 36 C12 31 18 28 24 28 L44 17 V47 L24 38 C18 38 12 39 12 36 Z" fill="#E8B85B" stroke="#2C1E14" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="44" cy="32" rx="5.5" ry="15" fill="#9E2F3E" stroke="#2C1E14" stroke-width="2.4"/>
+    <path d="M22 37 L26 48" stroke="#9E2F3E" stroke-width="4" stroke-linecap="round"/>
+    <path d="M52 21 L57 17 M54 32 H59 M52 43 L57 47" stroke="#C88A2B" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
 };
 
 const PROFILE_AVATARS = ['dragon', 'shield', 'sword', 'lantern', 'gem', 'crown'];

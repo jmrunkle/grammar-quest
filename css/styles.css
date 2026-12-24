@@ -414,6 +414,36 @@ button {
   --accent-soft: var(--gold-soft);
 }
 
+[data-accent="teal"] {
+  --accent: #1F6E78;
+  --accent-dark: #154E56;
+  --accent-soft: #E0F2F4;
+}
+
+[data-accent="plum"] {
+  --accent: #6B3E75;
+  --accent-dark: #4D2B54;
+  --accent-soft: #F1E6F4;
+}
+
+[data-accent="ochre"] {
+  --accent: #A6631B;
+  --accent-dark: #7A4710;
+  --accent-soft: #F9ECD9;
+}
+
+[data-accent="indigo"] {
+  --accent: #3C4B8C;
+  --accent-dark: #2A3566;
+  --accent-soft: #E7EBF7;
+}
+
+[data-accent="crimson"] {
+  --accent: #9E2F3E;
+  --accent-dark: #75202C;
+  --accent-soft: #FAE4E7;
+}
+
 /* ==================== Quest Map Hero ==================== */
 .map-hero {
   background: linear-gradient(135deg, #FFFBF0 0%, #F7E8C3 100%);

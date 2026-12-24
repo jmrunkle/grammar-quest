@@ -1,0 +1,140 @@
+{
+  "id": "conjunction",
+  "title": "The Conjunction",
+  "subtitle": "The Joiner",
+  "realmName": "Twin Towers of Conjunctions",
+  "icon": "knot",
+  "accent": "indigo",
+  "shieldName": "Shield of the Joiner",
+  "ruleCard": {
+    "summary": "A conjunction is a joining word. It links words or whole ideas together like a bridge!",
+    "askTest": "Is this word joining two words or two parts of a sentence together?",
+    "examples": ["and", "but", "or", "because", "although"]
+  },
+  "sort": {
+    "prompt": "Is this word a conjunction or a preposition?",
+    "buckets": [
+      { "id": "conjunction", "label": "Conjunction (joins)" },
+      { "id": "preposition", "label": "Preposition (links / where)" }
+    ],
+    "items": [
+      {
+        "word": "and",
+        "answer": "conjunction",
+        "hint": "'And' joins two words or ideas together (like 'bread and butter'). Joining words are conjunctions!"
+      },
+      {
+        "word": "but",
+        "answer": "conjunction",
+        "hint": "'But' joins two contrasting ideas together. That makes it a conjunction!"
+      },
+      {
+        "word": "or",
+        "answer": "conjunction",
+        "hint": "'Or' joins two choices together (like 'apple or pear'). It is a conjunction!"
+      },
+      {
+        "word": "because",
+        "answer": "conjunction",
+        "hint": "'Because' joins a sentence with its reason—that makes it a conjunction!"
+      },
+      {
+        "word": "into",
+        "answer": "preposition",
+        "hint": "'Into' shows direction and leads into a noun (like 'into the pond'). It is a preposition, not a joiner."
+      },
+      {
+        "word": "beside",
+        "answer": "preposition",
+        "hint": "'Beside' shows where something is next to a noun. That makes it a preposition."
+      },
+      {
+        "word": "under",
+        "answer": "preposition",
+        "context": "The cat hid [under] the table.",
+        "hint": "Good catch! 'Under' can sometimes be an adverb on its own, but here in 'under the table,' it links to 'the table' to show where—so it is a preposition!"
+      },
+      {
+        "word": "between",
+        "answer": "preposition",
+        "hint": "'Between' shows position with nouns after it. That makes it a preposition, not a conjunction."
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "CONJUNCTION",
+    "prompt": "Tap every CONJUNCTION in the sentence.",
+    "fallbackHint": "Ask: Which word is joining two words or two parts of the sentence together?",
+    "sentences": [
+      {
+        "sentence": "Bread and butter sat on the plate.",
+        "words": ["Bread", "and", "butter", "sat", "on", "the", "plate."],
+        "targets": [1],
+        "hints": {
+          "0": "'Bread' is a noun (a thing).",
+          "2": "'Butter' is a noun (a thing). Look at the word joining bread with butter!",
+          "3": "'Sat' is the verb (the action).",
+          "4": "'On' is a preposition showing where—not a joining word.",
+          "5": "'The' is a little helper word before 'plate.'",
+          "6": "'Plate' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "The dragon was big, but he was kind.",
+        "words": ["The", "dragon", "was", "big,", "but", "he", "was", "kind."],
+        "targets": [4],
+        "hints": {
+          "0": "'The' is a little helper word.",
+          "1": "'Dragon' is a noun.",
+          "2": "'Was' is a quiet being verb.",
+          "3": "'Big' is an adjective describing the dragon.",
+          "5": "'He' is a pronoun standing in for the dragon.",
+          "6": "'Was' is a quiet being verb.",
+          "7": "'Kind' is an adjective describing him."
+        }
+      },
+      {
+        "sentence": "Will you pick the red apple or the green pear?",
+        "words": ["Will", "you", "pick", "the", "red", "apple", "or", "the", "green", "pear?"],
+        "targets": [6],
+        "hints": {
+          "0": "'Will' is a helping verb.",
+          "1": "'You' is a pronoun.",
+          "2": "'Pick' is the action verb.",
+          "3": "'The' is a little helper word.",
+          "4": "'Red' describes the apple (an adjective).",
+          "5": "'Apple' is a noun.",
+          "7": "'The' is a little helper word.",
+          "8": "'Green' describes the pear (an adjective).",
+          "9": "'Pear' is a noun."
+        }
+      },
+      {
+        "sentence": "We stayed inside because rain fell.",
+        "words": ["We", "stayed", "inside", "because", "rain", "fell."],
+        "targets": [3],
+        "hints": {
+          "0": "'We' is a pronoun.",
+          "1": "'Stayed' is a verb (action).",
+          "2": "'Inside' tells where we stayed (an adverb).",
+          "4": "'Rain' is a noun (a thing).",
+          "5": "'Fell' is a verb (action)."
+        }
+      },
+      {
+        "sentence": "He laughed, and she clapped because the song ended.",
+        "words": ["He", "laughed,", "and", "she", "clapped", "because", "the", "song", "ended."],
+        "targets": [2, 5],
+        "hints": {
+          "0": "'He' is a pronoun.",
+          "1": "'Laughed' is a verb (action).",
+          "3": "'She' is a pronoun.",
+          "4": "'Clapped' is a verb (action).",
+          "6": "'The' is a little helper word before 'song.'",
+          "7": "'Song' is a noun.",
+          "8": "'Ended' is a verb (action)."
+        }
+      }
+    ]
+  }
+}

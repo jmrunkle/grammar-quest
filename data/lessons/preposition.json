@@ -1,0 +1,132 @@
+{
+  "id": "preposition",
+  "title": "The Preposition",
+  "subtitle": "The Guide",
+  "realmName": "Stone Bridges of Prepositions",
+  "icon": "compass",
+  "accent": "ochre",
+  "shieldName": "Shield of the Guide",
+  "ruleCard": {
+    "summary": "A preposition connects a noun or pronoun to the rest of the sentence. It often shows position, direction, or time.",
+    "askTest": "Does this word link a noun to show where, which way, or when?",
+    "examples": ["into", "beside", "under", "between", "through"]
+  },
+  "sort": {
+    "prompt": "Is this word a preposition or an adverb?",
+    "buckets": [
+      { "id": "preposition", "label": "Preposition (links / where)" },
+      { "id": "adverb", "label": "Adverb (how / when)" }
+    ],
+    "items": [
+      {
+        "word": "into",
+        "answer": "preposition",
+        "hint": "'Into' always links to a noun or pronoun coming right after it (like 'into the pond'). That makes it a preposition!"
+      },
+      {
+        "word": "beside",
+        "answer": "preposition",
+        "hint": "'Beside' links to a noun to show where (like 'beside the tower'). It is a preposition."
+      },
+      {
+        "word": "under",
+        "answer": "preposition",
+        "context": "The cat hid [under] the table.",
+        "hint": "Good catch! 'Under' can sometimes be an adverb when it stands alone without a noun after it, but here in 'under the table,' it links to 'the table'—so in this sentence it is a preposition!"
+      },
+      {
+        "word": "between",
+        "answer": "preposition",
+        "hint": "'Between' links two nouns to show position (like 'between the tall trees'). That makes it a preposition!"
+      },
+      {
+        "word": "quickly",
+        "answer": "adverb",
+        "hint": "'Quickly' tells HOW an action happens and doesn't link to a noun object. It is an adverb!"
+      },
+      {
+        "word": "always",
+        "answer": "adverb",
+        "hint": "'Always' tells WHEN something happens—it helps the verb, so it is an adverb."
+      },
+      {
+        "word": "softly",
+        "answer": "adverb",
+        "hint": "'Softly' tells HOW something is done, not where a noun is. That makes it an adverb."
+      },
+      {
+        "word": "soon",
+        "answer": "adverb",
+        "hint": "'Soon' tells WHEN without linking to a noun after it—so it is an adverb."
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "PREPOSITION",
+    "prompt": "Tap every PREPOSITION in the sentence.",
+    "fallbackHint": "Ask: Which word links a noun to show where, which way, or when?",
+    "sentences": [
+      {
+        "sentence": "The kitten hid under the bed.",
+        "words": ["The", "kitten", "hid", "under", "the", "bed."],
+        "targets": [3],
+        "hints": {
+          "0": "'The' is a little helper word before 'kitten.'",
+          "1": "'Kitten' is a noun (the animal).",
+          "2": "'Hid' is the verb (the action). Look for the word showing where relative to the bed!",
+          "4": "'The' points to 'bed.'",
+          "5": "'Bed' is the noun naming the thing."
+        }
+      },
+      {
+        "sentence": "A frog hopped into the pond.",
+        "words": ["A", "frog", "hopped", "into", "the", "pond."],
+        "targets": [3],
+        "hints": {
+          "0": "'A' is a little helper word before 'frog.'",
+          "1": "'Frog' is a noun (the animal).",
+          "2": "'Hopped' is the verb (the action). Ask: Which word leads into 'the pond'?",
+          "4": "'The' is a little helper word before 'pond.'",
+          "5": "'Pond' is the noun (the place)."
+        }
+      },
+      {
+        "sentence": "The knight stood beside the tower.",
+        "words": ["The", "knight", "stood", "beside", "the", "tower."],
+        "targets": [3],
+        "hints": {
+          "0": "'The' is a little helper word before 'knight.'",
+          "1": "'Knight' is a noun (a person).",
+          "2": "'Stood' is the verb (the action).",
+          "4": "'The' is a little helper word before 'tower.'",
+          "5": "'Tower' is a noun (a place/thing)."
+        }
+      },
+      {
+        "sentence": "Birds flew over the green hill.",
+        "words": ["Birds", "flew", "over", "the", "green", "hill."],
+        "targets": [2],
+        "hints": {
+          "0": "'Birds' is a noun (the animals).",
+          "1": "'Flew' is the verb (the action).",
+          "3": "'The' is a little helper word before 'green hill.'",
+          "4": "'Green' describes the hill (an adjective).",
+          "5": "'Hill' is a noun (the place)."
+        }
+      },
+      {
+        "sentence": "A squirrel ran between the tall trees.",
+        "words": ["A", "squirrel", "ran", "between", "the", "tall", "trees."],
+        "targets": [3],
+        "hints": {
+          "0": "'A' is a little helper word before 'squirrel.'",
+          "1": "'Squirrel' is a noun (the animal).",
+          "2": "'Ran' is the verb (the action).",
+          "4": "'The' is a little helper word pointing to 'trees.'",
+          "5": "'Tall' describes the trees (an adjective).",
+          "6": "'Trees' is a noun (the things)."
+        }
+      }
+    ]
+  }
+}

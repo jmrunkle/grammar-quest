@@ -1,0 +1,126 @@
+{
+  "id": "pronoun",
+  "title": "The Pronoun",
+  "subtitle": "The Stand-In",
+  "realmName": "Mirror Lake of Pronouns",
+  "icon": "mirror",
+  "accent": "teal",
+  "shieldName": "Shield of the Stand-In",
+  "ruleCard": {
+    "summary": "A pronoun takes the place of a noun so we don't have to repeat the same name over and over.",
+    "askTest": "Is this word standing in for a person, animal, or thing's name?",
+    "examples": ["he", "she", "they", "we", "it"]
+  },
+  "sort": {
+    "prompt": "Is this word a pronoun or a noun?",
+    "buckets": [
+      { "id": "pronoun", "label": "Pronoun (stands in)" },
+      { "id": "noun", "label": "Noun (names)" }
+    ],
+    "items": [
+      {
+        "word": "she",
+        "answer": "pronoun",
+        "hint": "'She' stands in for a girl's or woman's name! Words that take a noun's place are pronouns."
+      },
+      {
+        "word": "they",
+        "answer": "pronoun",
+        "hint": "'They' stands in for a group of people, animals, or things instead of naming them again."
+      },
+      {
+        "word": "we",
+        "answer": "pronoun",
+        "hint": "'We' stands in for a group that includes you! That makes it a pronoun."
+      },
+      {
+        "word": "him",
+        "answer": "pronoun",
+        "hint": "'Him' takes the place of a boy's or man's name, so it is a pronoun."
+      },
+      {
+        "word": "castle",
+        "answer": "noun",
+        "hint": "'Castle' actually names a big stone building. Actual names are nouns, not pronouns."
+      },
+      {
+        "word": "kitten",
+        "answer": "noun",
+        "hint": "'Kitten' names a baby cat. Because it gives the name itself, it is a noun."
+      },
+      {
+        "word": "river",
+        "answer": "noun",
+        "hint": "'River' names a place with flowing water—it is a noun, not a stand-in word."
+      },
+      {
+        "word": "apple",
+        "answer": "noun",
+        "hint": "'Apple' is the name of a crunchy fruit, so it is a noun."
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "PRONOUN",
+    "prompt": "Tap every PRONOUN in the sentence.",
+    "fallbackHint": "Ask: Which word is standing in for a person, animal, or thing's name?",
+    "sentences": [
+      {
+        "sentence": "She fed the little puppy.",
+        "words": ["She", "fed", "the", "little", "puppy."],
+        "targets": [0],
+        "hints": {
+          "1": "'Fed' tells what she did—it is a verb, not a stand-in word.",
+          "2": "'The' is just a little helper word pointing to 'puppy.'",
+          "3": "'Little' describes what kind of puppy—that's an adjective.",
+          "4": "'Puppy' is the actual animal's name (a noun), not a pronoun."
+        }
+      },
+      {
+        "sentence": "They walked to the barn.",
+        "words": ["They", "walked", "to", "the", "barn."],
+        "targets": [0],
+        "hints": {
+          "1": "'Walked' is an action word (a verb), not a pronoun.",
+          "2": "'To' shows direction—it's a guide word (a preposition).",
+          "3": "'The' is a little helper word before the noun 'barn.'",
+          "4": "'Barn' names a real place (a noun). Look for the word standing in for people!"
+        }
+      },
+      {
+        "sentence": "We saw him at the gate.",
+        "words": ["We", "saw", "him", "at", "the", "gate."],
+        "targets": [0, 2],
+        "hints": {
+          "1": "'Saw' tells what we did (a verb), not a stand-in word.",
+          "3": "'At' shows where (a preposition), not a pronoun.",
+          "4": "'The' is a little helper word pointing to 'gate.'",
+          "5": "'Gate' is a noun (the name of a thing)."
+        }
+      },
+      {
+        "sentence": "It landed on the tall tree.",
+        "words": ["It", "landed", "on", "the", "tall", "tree."],
+        "targets": [0],
+        "hints": {
+          "1": "'Landed' tells the action (a verb), not a pronoun.",
+          "2": "'On' shows position (a preposition).",
+          "3": "'The' is a little helper word before a noun.",
+          "4": "'Tall' describes the tree (an adjective).",
+          "5": "'Tree' is the actual name of a thing (a noun)."
+        }
+      },
+      {
+        "sentence": "He gave me a bright apple.",
+        "words": ["He", "gave", "me", "a", "bright", "apple."],
+        "targets": [0, 2],
+        "hints": {
+          "1": "'Gave' tells the action (a verb), not a stand-in word.",
+          "3": "'A' is a little helper word before 'apple.'",
+          "4": "'Bright' describes the apple (an adjective).",
+          "5": "'Apple' is the noun (it names the fruit)."
+        }
+      }
+    ]
+  }
+}

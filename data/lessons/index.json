@@ -26,6 +26,51 @@
       "icon": "lantern",
       "accent": "ember",
       "file": "data/lessons/verb.json"
+    },
+    {
+      "id": "pronoun",
+      "title": "The Pronoun",
+      "subtitle": "The Stand-In",
+      "realmName": "Mirror Lake of Pronouns",
+      "icon": "mirror",
+      "accent": "teal",
+      "file": "data/lessons/pronoun.json"
+    },
+    {
+      "id": "adverb",
+      "title": "The Adverb",
+      "subtitle": "The Helper",
+      "realmName": "Windy Peaks of Adverbs",
+      "icon": "feather",
+      "accent": "plum",
+      "file": "data/lessons/adverb.json"
+    },
+    {
+      "id": "preposition",
+      "title": "The Preposition",
+      "subtitle": "The Guide",
+      "realmName": "Stone Bridges of Prepositions",
+      "icon": "compass",
+      "accent": "ochre",
+      "file": "data/lessons/preposition.json"
+    },
+    {
+      "id": "conjunction",
+      "title": "The Conjunction",
+      "subtitle": "The Joiner",
+      "realmName": "Twin Towers of Conjunctions",
+      "icon": "knot",
+      "accent": "indigo",
+      "file": "data/lessons/conjunction.json"
+    },
+    {
+      "id": "interjection",
+      "title": "The Interjection",
+      "subtitle": "The Exclaimer",
+      "realmName": "Dragon's Roar of Interjections",
+      "icon": "horn",
+      "accent": "crimson",
+      "file": "data/lessons/interjection.json"
     }
   ]
 }

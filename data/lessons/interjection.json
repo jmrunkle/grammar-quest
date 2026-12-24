@@ -1,0 +1,129 @@
+{
+  "id": "interjection",
+  "title": "The Interjection",
+  "subtitle": "The Exclaimer",
+  "realmName": "Dragon's Roar of Interjections",
+  "icon": "horn",
+  "accent": "crimson",
+  "shieldName": "Shield of the Exclaimer",
+  "ruleCard": {
+    "summary": "An interjection is a sudden burst of feeling or excitement! It often stands near an exclamation mark or comma.",
+    "askTest": "Is this word a sudden shout or feeling word (like Hooray!, Oops!, Wow!)?",
+    "examples": ["hooray", "oops", "wow", "ouch", "alas"]
+  },
+  "sort": {
+    "prompt": "Is this word an interjection or a conjunction?",
+    "buckets": [
+      { "id": "interjection", "label": "Interjection (sudden feeling)" },
+      { "id": "conjunction", "label": "Conjunction (joins)" }
+    ],
+    "items": [
+      {
+        "word": "hooray",
+        "answer": "interjection",
+        "hint": "'Hooray!' bursts out with excitement! Sudden feeling words are interjections."
+      },
+      {
+        "word": "oops",
+        "answer": "interjection",
+        "hint": "'Oops!' is a quick word we say when we make a tiny mistake. It is an interjection!"
+      },
+      {
+        "word": "wow",
+        "answer": "interjection",
+        "hint": "'Wow!' shows sudden surprise and wonder—that makes it an interjection."
+      },
+      {
+        "word": "ouch",
+        "answer": "interjection",
+        "hint": "'Ouch!' shouts out a sudden feeling of pain. It is an interjection!"
+      },
+      {
+        "word": "and",
+        "answer": "conjunction",
+        "hint": "'And' joins words or ideas together instead of shouting a feeling. It is a conjunction!"
+      },
+      {
+        "word": "but",
+        "answer": "conjunction",
+        "hint": "'But' joins two contrasting ideas—it is a conjunction, not an interjection."
+      },
+      {
+        "word": "or",
+        "answer": "conjunction",
+        "hint": "'Or' joins two choices together. That makes it a conjunction!"
+      },
+      {
+        "word": "because",
+        "answer": "conjunction",
+        "hint": "'Because' connects a reason to a sentence—it is a conjunction, not a burst of feeling."
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "INTERJECTION",
+    "prompt": "Tap every INTERJECTION in the sentence.",
+    "fallbackHint": "Look for a sudden burst of feeling or excitement near '!' or ','!",
+    "sentences": [
+      {
+        "sentence": "Hooray! The brave knight won.",
+        "words": ["Hooray!", "The", "brave", "knight", "won."],
+        "targets": [0],
+        "hints": {
+          "1": "'The' is a little helper word.",
+          "2": "'Brave' describes the knight (an adjective).",
+          "3": "'Knight' is a noun (a person).",
+          "4": "'Won' is the action verb."
+        }
+      },
+      {
+        "sentence": "Oops, I dropped my wooden spoon.",
+        "words": ["Oops,", "I", "dropped", "my", "wooden", "spoon."],
+        "targets": [0],
+        "hints": {
+          "1": "'I' is a pronoun standing in for your name.",
+          "2": "'Dropped' is the action verb.",
+          "3": "'My' tells whose spoon it is.",
+          "4": "'Wooden' describes the spoon (an adjective).",
+          "5": "'Spoon' is a noun (a thing)."
+        }
+      },
+      {
+        "sentence": "Wow! That golden dragon shines brightly.",
+        "words": ["Wow!", "That", "golden", "dragon", "shines", "brightly."],
+        "targets": [0],
+        "hints": {
+          "1": "'That' points to which dragon.",
+          "2": "'Golden' describes the dragon (an adjective).",
+          "3": "'Dragon' is a noun (a creature).",
+          "4": "'Shines' is the action verb.",
+          "5": "'Brightly' tells how it shines (an adverb)."
+        }
+      },
+      {
+        "sentence": "Ouch! A sharp thorn pricked me.",
+        "words": ["Ouch!", "A", "sharp", "thorn", "pricked", "me."],
+        "targets": [0],
+        "hints": {
+          "1": "'A' is a little helper word.",
+          "2": "'Sharp' describes the thorn (an adjective).",
+          "3": "'Thorn' is a noun (a thing).",
+          "4": "'Pricked' is the action verb.",
+          "5": "'Me' is a pronoun."
+        }
+      },
+      {
+        "sentence": "Aha! We found the hidden lantern.",
+        "words": ["Aha!", "We", "found", "the", "hidden", "lantern."],
+        "targets": [0],
+        "hints": {
+          "1": "'We' is a pronoun.",
+          "2": "'Found' is the action verb.",
+          "3": "'The' is a little helper word.",
+          "4": "'Hidden' describes the lantern (an adjective).",
+          "5": "'Lantern' is a noun (a thing)."
+        }
+      }
+    ]
+  }
+}
