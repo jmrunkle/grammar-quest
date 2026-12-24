@@ -1,0 +1,124 @@
+{
+  "id": "noun",
+  "lessonNumber": 8,
+  "title": "The Noun",
+  "subtitle": "The Namer",
+  "realmName": "Valley of Nouns",
+  "icon": "shield",
+  "accent": "royal-blue",
+  "shieldName": "Shield of the Namer",
+  "ruleCard": {
+    "summary": "A noun is a name. It names a person, place, thing, animal, or even an idea like love or joy.",
+    "askTest": "Is this word naming something?",
+    "examples": ["dog", "barn", "hammer", "mother", "joy"]
+  },
+  "sort": {
+    "prompt": "Is this word a noun?",
+    "buckets": [
+      { "id": "noun", "label": "Noun (a name)" },
+      { "id": "not-noun", "label": "Not a Noun" }
+    ],
+    "items": [
+      {
+        "word": "river",
+        "answer": "noun",
+        "hint": "Ask: Is 'river' naming something? Yes—a river is a place and a thing you can see!"
+      },
+      {
+        "word": "sing",
+        "answer": "not-noun",
+        "hint": "'Sing' tells what someone does, not the name of a person, place, thing, animal, or idea."
+      },
+      {
+        "word": "chair",
+        "answer": "noun",
+        "hint": "Can you sit on a 'chair'? Yes! 'Chair' is the name of a thing, so it is a noun."
+      },
+      {
+        "word": "courage",
+        "answer": "noun",
+        "hint": "You can't hold 'courage' in your hands, but it is the name of an idea—just like love or joy!"
+      },
+      {
+        "word": "run",
+        "answer": "not-noun",
+        "hint": "'Run' is an action you do with your feet. It does not name a thing, so it is not a noun."
+      },
+      {
+        "word": "church",
+        "answer": "noun",
+        "hint": "Ask: Is 'church' naming a place? Yes! Names of places are nouns."
+      },
+      {
+        "word": "yellow",
+        "answer": "not-noun",
+        "hint": "'Yellow' paints a picture by telling what color something is. It describes a noun rather than naming one."
+      },
+      {
+        "word": "truth",
+        "answer": "noun",
+        "hint": "Some nouns name ideas we know in our heart and mind. 'Truth' names an idea, so it is a noun!"
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "NOUN",
+    "prompt": "Tap every NOUN in the sentence.",
+    "fallbackHint": "Ask: Is this word naming a person, place, thing, animal, or idea?",
+    "sentences": [
+      {
+        "sentence": "The dog wags his tail.",
+        "words": ["The", "dog", "wags", "his", "tail."],
+        "targets": [1, 4],
+        "hints": {
+          "0": "'The' is just a little helper word that points to a noun. It does not name anything itself.",
+          "2": "'Wags' tells what the dog does! It is an action word, not a name.",
+          "3": "'His' stands in for the dog's name to tell whose tail it is. Look for the actual naming words."
+        }
+      },
+      {
+        "sentence": "A boy sat on the chair.",
+        "words": ["A", "boy", "sat", "on", "the", "chair."],
+        "targets": [1, 5],
+        "hints": {
+          "0": "'A' is a little helper word before a noun. It doesn't name a person, place, or thing.",
+          "2": "'Sat' tells what the boy did, so it is an action word—not a noun.",
+          "3": "'On' tells where something sits. It is not the name of a thing.",
+          "4": "'The' points to the naming word coming right after it. Try tapping the thing itself!"
+        }
+      },
+      {
+        "sentence": "Birds sing in the tall tree.",
+        "words": ["Birds", "sing", "in", "the", "tall", "tree."],
+        "targets": [0, 5],
+        "hints": {
+          "1": "'Sing' tells what the birds do. That's an action word, not a noun.",
+          "2": "'In' is a tiny position word. It doesn't name anything.",
+          "3": "'The' helps introduce a noun, so look just past it for a naming word.",
+          "4": "'Tall' describes what kind of tree it is—it paints a picture rather than naming a thing."
+        }
+      },
+      {
+        "sentence": "Love and joy fill our home.",
+        "words": ["Love", "and", "joy", "fill", "our", "home."],
+        "targets": [0, 2, 5],
+        "hints": {
+          "1": "'And' is a joining word that connects two words together. It is not a name.",
+          "3": "'Fill' tells what love and joy do—it is an action word, not a noun.",
+          "4": "'Our' tells whose home it is. Tap the word that names the place itself!"
+        }
+      },
+      {
+        "sentence": "The robin flew to the barn.",
+        "words": ["The", "robin", "flew", "to", "the", "barn."],
+        "targets": [1, 5],
+        "hints": {
+          "0": "'The' is a little pointer word before a noun. Look at the word right next to it!",
+          "2": "'Flew' tells what the robin did, so it is an action word, not a name.",
+          "3": "'To' shows direction. It doesn't name a person, place, thing, animal, or idea.",
+          "4": "'The' points to a noun, so tap the word naming the place right after it."
+        }
+      }
+    ]
+  }
+}

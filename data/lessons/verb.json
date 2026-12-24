@@ -1,0 +1,116 @@
+{
+  "id": "verb",
+  "lessonNumber": 25,
+  "title": "The Verb",
+  "subtitle": "The Heartbeat",
+  "realmName": "River of Verbs",
+  "icon": "lantern",
+  "accent": "ember",
+  "shieldName": "Shield of the Heartbeat",
+  "ruleCard": {
+    "summary": "A verb tells what an object does, or that it is. Every sentence needs a verb to come alive!",
+    "askTest": "What is the noun doing—or is it a quiet being word (is, are, was, were)?",
+    "examples": ["barks", "fly", "sleeps", "is", "are"]
+  },
+  "sort": {
+    "prompt": "Is this word a verb or a noun?",
+    "buckets": [
+      { "id": "verb", "label": "Verb (does / is)" },
+      { "id": "noun", "label": "Noun (names)" }
+    ],
+    "items": [
+      {
+        "word": "barks",
+        "answer": "verb",
+        "hint": "'Barks' tells what a dog does! Action words are verbs."
+      },
+      {
+        "word": "dog",
+        "answer": "noun",
+        "hint": "'Dog' is the name of an animal. Naming words are nouns, not verbs."
+      },
+      {
+        "word": "swims",
+        "answer": "verb",
+        "hint": "Ask: What is the fish doing? It 'swims'! That makes it a verb."
+      },
+      {
+        "word": "fish",
+        "answer": "noun",
+        "hint": "'Fish' names an animal that lives in water. It is a noun, not a verb."
+      },
+      {
+        "word": "is",
+        "answer": "verb",
+        "hint": "'Is' may look tiny, but it is a quiet being verb! It tells that something is."
+      },
+      {
+        "word": "baby",
+        "answer": "noun",
+        "hint": "'Baby' names a little person, so it is a noun."
+      },
+      {
+        "word": "sleeps",
+        "answer": "verb",
+        "hint": "Even resting counts! 'Sleeps' tells what the baby does, so it is a verb."
+      },
+      {
+        "word": "fire",
+        "answer": "noun",
+        "hint": "'Fire' names a warm, bright thing. It is a noun, not a doing or being word."
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "VERB",
+    "prompt": "Tap every VERB in the sentence.",
+    "fallbackHint": "Ask: What is the noun doing—or is there a quiet being verb like is or are?",
+    "sentences": [
+      {
+        "sentence": "The dog barks.",
+        "words": ["The", "dog", "barks."],
+        "targets": [2],
+        "hints": {
+          "0": "'The' is just a little helper word before the noun.",
+          "1": "'Dog' is the noun (the animal). Ask: What does the dog do?"
+        }
+      },
+      {
+        "sentence": "Birds fly.",
+        "words": ["Birds", "fly."],
+        "targets": [1],
+        "hints": {
+          "0": "'Birds' is the noun (the animals). Ask: What do the birds do?"
+        }
+      },
+      {
+        "sentence": "The baby sleeps.",
+        "words": ["The", "baby", "sleeps."],
+        "targets": [2],
+        "hints": {
+          "0": "'The' is a little helper word—it doesn't show action or being.",
+          "1": "'Baby' is the noun (a person). Ask: What is the baby doing?"
+        }
+      },
+      {
+        "sentence": "God is good.",
+        "words": ["God", "is", "good."],
+        "targets": [1],
+        "hints": {
+          "0": "'God' is the noun (the name). Look for the quiet being verb that tells that He is!",
+          "2": "'Good' describes God—it's an adjective! Look for the quiet being verb right before it."
+        }
+      },
+      {
+        "sentence": "The apples are ripe.",
+        "words": ["The", "apples", "are", "ripe."],
+        "targets": [2],
+        "hints": {
+          "0": "'The' is a little helper word before the noun.",
+          "1": "'Apples' is the noun (the things). Look for the quiet being verb that brings the sentence alive!",
+          "3": "'Ripe' describes the apples—it's an adjective. Tap the quiet being word right before it!"
+        }
+      }
+    ]
+  }
+}

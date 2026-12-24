@@ -1,0 +1,130 @@
+{
+  "id": "adjective",
+  "lessonNumber": 14,
+  "title": "The Adjective",
+  "subtitle": "The Painter",
+  "realmName": "Painted Woods of Adjectives",
+  "icon": "palette",
+  "accent": "forest-green",
+  "shieldName": "Shield of the Painter",
+  "ruleCard": {
+    "summary": "An adjective describes a noun. It paints a picture by telling what kind, which one, or how many.",
+    "askTest": "Find the noun, then ask: What kind? Which one? How many?",
+    "examples": ["red", "tall", "round", "three", "warm"]
+  },
+  "sort": {
+    "prompt": "Is this word an adjective or a noun?",
+    "buckets": [
+      { "id": "adjective", "label": "Adjective (describes)" },
+      { "id": "noun", "label": "Noun (names)" }
+    ],
+    "items": [
+      {
+        "word": "red",
+        "answer": "adjective",
+        "hint": "'Red' tells what kind or what color a noun is—like a painter adding color! That makes it an adjective."
+      },
+      {
+        "word": "apple",
+        "answer": "noun",
+        "hint": "'Apple' names a crunchy fruit you can eat. Naming words are nouns, not adjectives."
+      },
+      {
+        "word": "brave",
+        "answer": "adjective",
+        "hint": "'Brave' tells what kind of hero or knight someone is. Describing words are adjectives!"
+      },
+      {
+        "word": "soldier",
+        "answer": "noun",
+        "hint": "'Soldier' is the name of a person. It names someone, so it is a noun."
+      },
+      {
+        "word": "three",
+        "answer": "adjective",
+        "hint": "Ask: How many? 'Three' tells how many of a noun there are, so it is an adjective!"
+      },
+      {
+        "word": "kings",
+        "answer": "noun",
+        "hint": "'Kings' names royal people. Because it names who, it is a noun."
+      },
+      {
+        "word": "cold",
+        "answer": "adjective",
+        "hint": "'Cold' tells what kind of water or weather it is. It paints a picture, so it is an adjective!"
+      },
+      {
+        "word": "water",
+        "answer": "noun",
+        "hint": "'Water' is the name of the thing you drink or swim in, so it is a noun."
+      }
+    ]
+  },
+  "tag": {
+    "targetLabel": "ADJECTIVE",
+    "prompt": "Tap every ADJECTIVE in the sentence.",
+    "fallbackHint": "Find a noun first, then ask: What kind? Which one? How many?",
+    "sentences": [
+      {
+        "sentence": "Bring me the red ball.",
+        "words": ["Bring", "me", "the", "red", "ball."],
+        "targets": [3],
+        "hints": {
+          "0": "'Bring' tells an action to do. Look for the word that tells what kind of ball.",
+          "1": "'Me' stands for a person's name—it doesn't describe a noun.",
+          "2": "'The' is just a little helper word (an article). Look for the painting word right after it!",
+          "4": "'Ball' is the noun (the thing). Ask: What kind of ball?"
+        }
+      },
+      {
+        "sentence": "The little gray kitten drank the warm milk.",
+        "words": ["The", "little", "gray", "kitten", "drank", "the", "warm", "milk."],
+        "targets": [1, 2, 6],
+        "hints": {
+          "0": "'The' is a little helper word before a noun, not a painting word.",
+          "3": "'Kitten' is the noun (the animal). Ask: What kind of kitten?",
+          "4": "'Drank' tells what the kitten did—it's an action word, not an adjective.",
+          "5": "'The' is a small helper word. Look right after it for a word telling what kind of milk.",
+          "7": "'Milk' is the noun (the thing). Ask: What kind of milk?"
+        }
+      },
+      {
+        "sentence": "Seven days make a week.",
+        "words": ["Seven", "days", "make", "a", "week."],
+        "targets": [0],
+        "hints": {
+          "1": "'Days' is a noun (it names time). Ask: How many days?",
+          "2": "'Make' is a doing word (a verb), not a describing word.",
+          "3": "'A' is just a little helper word before 'week.'",
+          "4": "'Week' is a noun that names seven days together. Look for the number word!"
+        }
+      },
+      {
+        "sentence": "The sharp knife cut the sweet apple.",
+        "words": ["The", "sharp", "knife", "cut", "the", "sweet", "apple."],
+        "targets": [1, 5],
+        "hints": {
+          "0": "'The' is a little helper word. Try the word that tells what kind of knife!",
+          "2": "'Knife' is the noun (a thing). Ask: What kind of knife?",
+          "3": "'Cut' tells what the knife did—it's an action word, not an adjective.",
+          "4": "'The' is a little helper word. Look right after it for a word describing the apple.",
+          "6": "'Apple' is the noun (a thing). Ask: What kind of apple?"
+        }
+      },
+      {
+        "sentence": "A tall man walked past the green field.",
+        "words": ["A", "tall", "man", "walked", "past", "the", "green", "field."],
+        "targets": [1, 6],
+        "hints": {
+          "0": "'A' is just a little helper word. Look right after it for what kind of man!",
+          "2": "'Man' is a noun (a person). Ask: What kind of man?",
+          "3": "'Walked' tells what the man did. It's an action word, not a describing word.",
+          "4": "'Past' tells where he walked, not what kind of noun.",
+          "5": "'The' is a helper word. Check the color word describing the field!",
+          "7": "'Field' is a noun (a place). Ask: What kind of field?"
+        }
+      }
+    ]
+  }
+}
