@@ -1,0 +1,545 @@
+// Reusable Grammar Quest drill engine, audio chimes, and Web Speech helper.
+// Works with any lesson JSON registered in data/lessons/index.json.
+
+/**
+ * Non-mutating Fisher-Yates shuffle.
+ * @template T
+ * @param {T[]} array
+ * @returns {T[]}
+ */
+export function shuffle(array) {
+  const copy = array.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Escape text safely for HTML insertion.
+ * @param {string} value
+ * @returns {string}
+ */
+export function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/**
+ * Creates a gentle Web Audio sound-effects helper.
+ * @param {boolean} initialMuted
+ * @param {(muted: boolean) => void} [onMuteChange]
+ */
+export function createSoundFX(initialMuted = false, onMuteChange = () => {}) {
+  let muted = Boolean(initialMuted);
+  let ctx = null;
+
+  function ensureContext() {
+    if (ctx) {
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function playTone(freq, startOffset, duration, type = 'sine', peakGain = 0.1) {
+    const audioCtx = ensureContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime + startOffset;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playCorrect() {
+    if (muted) return;
+    try {
+      playTone(523.25, 0, 0.18, 'triangle', 0.11); // C5
+      playTone(659.25, 0.09, 0.24, 'sine', 0.11); // E5
+    } catch {
+      // Ignore audio failures in restricted browsers.
+    }
+  }
+
+  function playWrong() {
+    if (muted) return;
+    try {
+      playTone(164.81, 0, 0.16, 'sine', 0.08); // E3
+      playTone(146.83, 0.1, 0.22, 'sine', 0.07); // D3
+    } catch {
+      // Ignore audio failures in restricted browsers.
+    }
+  }
+
+  function playFanfare() {
+    if (muted) return;
+    try {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+      notes.forEach((freq, i) => {
+        playTone(freq, i * 0.09, i === notes.length - 1 ? 0.42 : 0.2, 'triangle', 0.11);
+      });
+    } catch {
+      // Ignore audio failures in restricted browsers.
+    }
+  }
+
+  function setMuted(nextMuted) {
+    muted = Boolean(nextMuted);
+    onMuteChange(muted);
+  }
+
+  function toggleMute() {
+    setMuted(!muted);
+    return muted;
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  return { playCorrect, playWrong, playFanfare, isMuted, setMuted, toggleMute };
+}
+
+/**
+ * Optional Web Speech API read-aloud helper.
+ */
+export const SpeechHelper = {
+  isSupported() {
+    return (
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof window.SpeechSynthesisUtterance !== 'undefined'
+    );
+  },
+
+  stop() {
+    try {
+      if (this.isSupported()) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // Ignore speech cancellation errors.
+    }
+  },
+
+  speak(text, { onStart = () => {}, onEnd = () => {} } = {}) {
+    if (!this.isSupported() || !text) {
+      onEnd();
+      return;
+    }
+    try {
+      this.stop();
+      const utterance = new window.SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      utterance.pitch = 1.02;
+      utterance.onstart = () => onStart();
+      utterance.onend = () => onEnd();
+      utterance.onerror = () => onEnd();
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      onEnd();
+    }
+  },
+};
+
+function retriggerClass(el, className) {
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
+/**
+ * Renders Stage 1 — Tap-only Sort drill.
+ * Wrong taps never auto-advance; they show the item's hint and Rule Card peek button.
+ */
+export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onBackToMap, sound, speech, icons }) {
+  const items = shuffle(lesson.sort.items);
+  const buckets = lesson.sort.buckets;
+  const total = items.length;
+  let currentIndex = 0;
+  let firstTryCorrect = 0;
+  let hadMistake = false;
+  let advancing = false;
+  let advanceTimer = null;
+  let disposed = false;
+
+  function renderCurrent() {
+    if (disposed) return;
+    speech.stop();
+    hadMistake = false;
+    advancing = false;
+
+    const item = items[currentIndex];
+    const progressPct = Math.round((currentIndex / total) * 100);
+    const speakBtn = speech.isSupported()
+      ? `<button type="button" class="btn btn-parchment" id="sort-speak-btn" aria-label="Read word aloud">
+           <span class="btn-icon-slot" aria-hidden="true">${icons.speaker}</span>
+           <span>Read Word</span>
+         </button>`
+      : '';
+
+    const bucketMarkup = buckets
+      .map(
+        (bucket) => `
+        <button
+          type="button"
+          class="bucket-btn"
+          data-bucket-id="${escapeHtml(bucket.id)}"
+        >
+          ${escapeHtml(bucket.label)}
+        </button>`
+      )
+      .join('');
+
+    container.innerHTML = `
+      <div class="view-stack" data-accent="${escapeHtml(lesson.accent || 'royal-blue')}">
+        <section class="card">
+          <div class="drill-topbar">
+            <span class="drill-stage-label">
+              <span class="btn-icon-slot" aria-hidden="true">${icons[lesson.icon] || icons.shield}</span>
+              Stage 1 of 2 • ${escapeHtml(lesson.realmName)}
+            </span>
+            <span class="drill-counter">Word ${currentIndex + 1} of ${total}</span>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuenow="${currentIndex}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Sort drill progress">
+            <div class="progress-fill" style="width: ${progressPct}%;"></div>
+          </div>
+
+          <h2 class="drill-prompt">${escapeHtml(lesson.sort.prompt)}</h2>
+
+          <div class="sort-word-stage">
+            <div class="sort-word-text" id="sort-word-display">${escapeHtml(item.word)}</div>
+            ${speakBtn}
+          </div>
+
+          <div class="sort-buckets" role="group" aria-label="Choose the right group">
+            ${bucketMarkup}
+          </div>
+
+          <div class="feedback-slot" id="sort-feedback" aria-live="polite">
+            <p class="neutral-tip">Tap the button where this word belongs.</p>
+          </div>
+        </section>
+
+        <div class="drill-footer-nav">
+          <button type="button" class="btn btn-subtle" id="drill-back-map-btn">
+            <span class="btn-icon-slot" aria-hidden="true">${icons.back}</span>
+            <span>Back to Map</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const feedbackEl = container.querySelector('#sort-feedback');
+    const bucketButtons = Array.from(container.querySelectorAll('.bucket-btn'));
+    const speakButton = container.querySelector('#sort-speak-btn');
+    const backBtn = container.querySelector('#drill-back-map-btn');
+
+    if (backBtn) {
+      backBtn.addEventListener('click', onBackToMap);
+    }
+
+    if (speakButton) {
+      speakButton.addEventListener('click', () => {
+        speech.speak(item.word);
+      });
+    }
+
+    bucketButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (advancing || disposed) return;
+        const chosenId = btn.dataset.bucketId;
+
+        if (chosenId === item.answer) {
+          advancing = true;
+          if (!hadMistake) firstTryCorrect += 1;
+
+          bucketButtons.forEach((b) => {
+            b.disabled = true;
+          });
+          btn.classList.remove('is-wrong', 'gentle-shake');
+          btn.classList.add('is-correct');
+          retriggerClass(btn, 'correct-glow');
+          sound.playCorrect();
+
+          const matchedBucket = buckets.find((b) => b.id === item.answer);
+          const matchedLabel = matchedBucket ? matchedBucket.label : item.answer;
+          feedbackEl.innerHTML = `
+            <div class="success-box">
+              Nice work! <strong>"${escapeHtml(item.word)}"</strong> belongs in <strong>${escapeHtml(matchedLabel)}</strong>.
+            </div>
+          `;
+
+          advanceTimer = window.setTimeout(() => {
+            if (disposed) return;
+            currentIndex += 1;
+            if (currentIndex >= total) {
+              onComplete({ total, firstTryCorrect });
+            } else {
+              renderCurrent();
+            }
+          }, 850);
+        } else {
+          hadMistake = true;
+          sound.playWrong();
+          btn.classList.add('is-wrong');
+          retriggerClass(btn, 'gentle-shake');
+
+          const hintText = item.hint || lesson.ruleCard.askTest;
+          feedbackEl.innerHTML = `
+            <div class="hint-box">
+              <p class="hint-box-text"><strong>Try again!</strong> ${escapeHtml(hintText)}</p>
+              <button type="button" class="btn btn-parchment" id="sort-peek-rule-btn">
+                <span class="btn-icon-slot" aria-hidden="true">${icons.scroll}</span>
+                <span>Rule Card</span>
+              </button>
+            </div>
+          `;
+          const peekBtn = feedbackEl.querySelector('#sort-peek-rule-btn');
+          if (peekBtn) {
+            peekBtn.addEventListener('click', () => onPeekRule(lesson));
+          }
+        }
+      });
+    });
+  }
+
+  renderCurrent();
+
+  return function cleanup() {
+    disposed = true;
+    if (advanceTimer !== null) {
+      window.clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
+    speech.stop();
+  };
+}
+
+/**
+ * Renders Stage 2 — Sentence Tag drill (also used by Dragon's Bridge Mixed Review).
+ */
+export function renderTagDrill(
+  container,
+  { items, modeLabel, isMixedReview = false, onPeekRule, onComplete, onBackToMap, sound, speech, icons }
+) {
+  const total = items.length;
+  let currentIndex = 0;
+  let firstTryCorrect = 0;
+  let hadMistake = false;
+  let disposed = false;
+
+  function renderCurrent() {
+    if (disposed) return;
+    speech.stop();
+    hadMistake = false;
+
+    const item = items[currentIndex];
+    const targetSet = new Set(item.targets);
+    const foundSet = new Set();
+    const targetCount = item.targets.length;
+    const progressPct = Math.round((currentIndex / total) * 100);
+    const accent = item.lesson?.accent || (isMixedReview ? 'gold' : 'royal-blue');
+    const iconName = item.lesson?.icon || 'bridge';
+
+    const speakBtn = speech.isSupported()
+      ? `<button type="button" class="btn btn-parchment" id="tag-speak-btn" aria-label="Read sentence aloud">
+           <span class="btn-icon-slot" aria-hidden="true">${icons.speaker}</span>
+           <span>Read Sentence</span>
+         </button>`
+      : '';
+
+    const mixedBadge = isMixedReview && item.lesson
+      ? `<span class="pill pill-lesson">${escapeHtml(item.lesson.realmName)} • ${escapeHtml(item.targetLabel)}</span>`
+      : '';
+
+    const chipsMarkup = item.words
+      .map(
+        (word, idx) => `
+        <button type="button" class="word-chip" data-word-index="${idx}">
+          ${escapeHtml(word)}
+        </button>`
+      )
+      .join('');
+
+    const isLast = currentIndex === total - 1;
+
+    container.innerHTML = `
+      <div class="view-stack" data-accent="${escapeHtml(accent)}">
+        <section class="card">
+          <div class="drill-topbar">
+            <span class="drill-stage-label">
+              <span class="btn-icon-slot" aria-hidden="true">${icons[iconName] || icons.shield}</span>
+              ${escapeHtml(modeLabel)}
+            </span>
+            <span class="drill-counter">Sentence ${currentIndex + 1} of ${total}</span>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuenow="${currentIndex}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Sentence drill progress">
+            <div class="progress-fill" style="width: ${progressPct}%;"></div>
+          </div>
+
+          <h2 class="drill-prompt">${escapeHtml(item.prompt)}</h2>
+
+          <div class="tag-header-bar">
+            ${mixedBadge}
+            <span class="tag-found-badge" id="tag-found-badge">Found: 0 of ${targetCount}</span>
+            ${speakBtn}
+          </div>
+
+          <div class="sentence-box" role="group" aria-label="Sentence words">
+            ${chipsMarkup}
+          </div>
+
+          <div class="feedback-slot" id="tag-feedback" aria-live="polite">
+            <p class="neutral-tip">Tap the glowing word chips to find every <strong>${escapeHtml(item.targetLabel)}</strong>.</p>
+          </div>
+
+          <div class="tag-next-row hidden" id="tag-next-row">
+            <button type="button" class="btn btn-gold btn-lg" id="tag-next-btn">
+              ${isLast ? 'Finish Quest →' : 'Next →'}
+            </button>
+          </div>
+        </section>
+
+        <div class="drill-footer-nav">
+          <button type="button" class="btn btn-subtle" id="drill-back-map-btn">
+            <span class="btn-icon-slot" aria-hidden="true">${icons.back}</span>
+            <span>Back to Map</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const foundBadge = container.querySelector('#tag-found-badge');
+    const feedbackEl = container.querySelector('#tag-feedback');
+    const nextRow = container.querySelector('#tag-next-row');
+    const nextBtn = container.querySelector('#tag-next-btn');
+    const speakButton = container.querySelector('#tag-speak-btn');
+    const backBtn = container.querySelector('#drill-back-map-btn');
+    const wordChips = Array.from(container.querySelectorAll('.word-chip'));
+
+    if (backBtn) {
+      backBtn.addEventListener('click', onBackToMap);
+    }
+
+    if (speakButton) {
+      speakButton.addEventListener('click', () => {
+        speech.speak(`${item.prompt} ${item.sentence}`);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (disposed) return;
+        currentIndex += 1;
+        if (currentIndex >= total) {
+          onComplete({ total, firstTryCorrect });
+        } else {
+          renderCurrent();
+        }
+      });
+    }
+
+    wordChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (disposed || chip.disabled) return;
+        const wordIdx = Number(chip.dataset.wordIndex);
+
+        if (targetSet.has(wordIdx)) {
+          foundSet.add(wordIdx);
+          chip.disabled = true;
+          chip.classList.remove('is-wrong', 'gentle-shake');
+          chip.classList.add('is-found');
+          retriggerClass(chip, 'correct-glow');
+          foundBadge.textContent = `Found: ${foundSet.size} of ${targetCount}`;
+
+          if (foundSet.size === targetCount) {
+            if (!hadMistake) firstTryCorrect += 1;
+            sound.playFanfare();
+            wordChips.forEach((otherChip) => {
+              if (!otherChip.classList.contains('is-found')) {
+                otherChip.disabled = true;
+                otherChip.classList.add('is-muted-done');
+              }
+            });
+            feedbackEl.innerHTML = `
+              <div class="success-box">
+                Hooray! You found every <strong>${escapeHtml(item.targetLabel)}</strong>!
+              </div>
+            `;
+            nextRow.classList.remove('hidden');
+            nextBtn.focus({ preventScroll: true });
+          } else {
+            sound.playCorrect();
+            const remaining = targetCount - foundSet.size;
+            feedbackEl.innerHTML = `
+              <div class="success-box">
+                Yes! <strong>${remaining}</strong> more ${escapeHtml(item.targetLabel.toLowerCase())}${remaining === 1 ? '' : 's'} to find!
+              </div>
+            `;
+          }
+        } else {
+          hadMistake = true;
+          sound.playWrong();
+          chip.classList.add('is-wrong');
+          retriggerClass(chip, 'gentle-shake');
+
+          const hintText =
+            (item.hints && item.hints[String(wordIdx)]) ||
+            item.fallbackHint ||
+            item.lesson?.ruleCard?.askTest ||
+            'Look closely and try another word!';
+
+          feedbackEl.innerHTML = `
+            <div class="hint-box">
+              <p class="hint-box-text"><strong>Not quite!</strong> ${escapeHtml(hintText)}</p>
+              <button type="button" class="btn btn-parchment" id="tag-peek-rule-btn">
+                <span class="btn-icon-slot" aria-hidden="true">${icons.scroll}</span>
+                <span>Rule Card</span>
+              </button>
+            </div>
+          `;
+          const peekBtn = feedbackEl.querySelector('#tag-peek-rule-btn');
+          if (peekBtn) {
+            peekBtn.addEventListener('click', () => onPeekRule(item.lesson));
+          }
+        }
+      });
+    });
+  }
+
+  renderCurrent();
+
+  return function cleanup() {
+    disposed = true;
+    speech.stop();
+  };
+}
