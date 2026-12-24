@@ -14,12 +14,12 @@
         "7": "'Hills' names places/things—save it for the Noun round!"
       },
       "passes": [
-        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
         { "posId": "noun", "label": "Noun", "targets": [2, 7], "prompt": "Tap every NOUN in the sentence." },
         { "posId": "adjective", "label": "Adjective", "targets": [1, 6], "prompt": "Tap every ADJECTIVE in the sentence." },
         { "posId": "verb", "label": "Verb", "targets": [3], "prompt": "Tap every VERB in the sentence." },
         { "posId": "adverb", "label": "Adverb", "targets": [4], "prompt": "Tap every ADVERB in the sentence." },
-        { "posId": "preposition", "label": "Preposition", "targets": [5], "prompt": "Tap every PREPOSITION in the sentence." }
+        { "posId": "preposition", "label": "Preposition", "targets": [5], "prompt": "Tap every PREPOSITION in the sentence." },
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." }
       ]
     },
     {
@@ -37,14 +37,14 @@
         "8": "'Friends' names people—save it for the Noun round!"
       },
       "passes": [
-        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
-        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
-        { "posId": "verb", "label": "Verb", "targets": [2, 5], "prompt": "Tap every VERB in the sentence." },
-        { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
-        { "posId": "conjunction", "label": "Conjunction", "targets": [4], "prompt": "Tap every CONJUNCTION in the sentence." },
-        { "posId": "preposition", "label": "Preposition", "targets": [6], "prompt": "Tap every PREPOSITION in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [8], "prompt": "Tap every NOUN in the sentence." },
         { "posId": "adjective", "label": "Adjective", "targets": [7], "prompt": "Tap every ADJECTIVE in the sentence." },
-        { "posId": "noun", "label": "Noun", "targets": [8], "prompt": "Tap every NOUN in the sentence." }
+        { "posId": "verb", "label": "Verb", "targets": [2, 5], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+        { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
+        { "posId": "preposition", "label": "Preposition", "targets": [6], "prompt": "Tap every PREPOSITION in the sentence." },
+        { "posId": "conjunction", "label": "Conjunction", "targets": [4], "prompt": "Tap every CONJUNCTION in the sentence." },
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." }
       ]
     },
     {
@@ -63,14 +63,14 @@
         "9": "'Flew' tells what the dragons did—save it for the Verb round!"
       },
       "passes": [
-        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
-        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [6, 8], "prompt": "Tap every NOUN in the sentence." },
+        { "posId": "adjective", "label": "Adjective", "targets": [5], "prompt": "Tap every ADJECTIVE in the sentence." },
         { "posId": "verb", "label": "Verb", "targets": [2, 9], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
         { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
         { "posId": "preposition", "label": "Preposition", "targets": [4], "prompt": "Tap every PREPOSITION in the sentence." },
-        { "posId": "adjective", "label": "Adjective", "targets": [5], "prompt": "Tap every ADJECTIVE in the sentence." },
-        { "posId": "noun", "label": "Noun", "targets": [6, 8], "prompt": "Tap every NOUN in the sentence." },
-        { "posId": "conjunction", "label": "Conjunction", "targets": [7], "prompt": "Tap every CONJUNCTION in the sentence." }
+        { "posId": "conjunction", "label": "Conjunction", "targets": [7], "prompt": "Tap every CONJUNCTION in the sentence." },
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." }
       ]
     },
     {
@@ -90,14 +90,14 @@
         "10": "'Gems' names treasures—save it for the Noun round!"
       },
       "passes": [
-        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." },
-        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+        { "posId": "noun", "label": "Noun", "targets": [6, 10], "prompt": "Tap every NOUN in the sentence." },
+        { "posId": "adjective", "label": "Adjective", "targets": [5, 9], "prompt": "Tap every ADJECTIVE in the sentence." },
         { "posId": "verb", "label": "Verb", "targets": [2, 8], "prompt": "Tap every VERB in the sentence." },
+        { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
         { "posId": "adverb", "label": "Adverb", "targets": [3], "prompt": "Tap every ADVERB in the sentence." },
         { "posId": "preposition", "label": "Preposition", "targets": [4], "prompt": "Tap every PREPOSITION in the sentence." },
-        { "posId": "adjective", "label": "Adjective", "targets": [5, 9], "prompt": "Tap every ADJECTIVE in the sentence." },
-        { "posId": "noun", "label": "Noun", "targets": [6, 10], "prompt": "Tap every NOUN in the sentence." },
-        { "posId": "conjunction", "label": "Conjunction", "targets": [7], "prompt": "Tap every CONJUNCTION in the sentence." }
+        { "posId": "conjunction", "label": "Conjunction", "targets": [7], "prompt": "Tap every CONJUNCTION in the sentence." },
+        { "posId": "interjection", "label": "Interjection", "targets": [0], "prompt": "Tap every INTERJECTION in the sentence." }
       ]
     }
   ]

@@ -1671,8 +1671,21 @@ async function startDragonsKeep() {
         };
       });
 
-    // 3. Pick 2 Full-Sentence Dissection challenges.
-    const dissectionItems = shuffle(keepData.sentences || []).slice(0, 2);
+    // 3. Pick 2 Full-Sentence Dissection challenges ordered by realm introduction order.
+    const posOrder = new Map(lessonRegistry.map((entry, idx) => [entry.id, idx]));
+    const dissectionItems = shuffle(keepData.sentences || [])
+      .slice(0, 2)
+      .map((sentence) => ({
+        ...sentence,
+        passes: (sentence.passes || [])
+          .filter((pass) => Array.isArray(pass.targets) && pass.targets.length > 0)
+          .slice()
+          .sort(
+            (a, b) =>
+              (posOrder.get(a.posId) ?? Number.MAX_SAFE_INTEGER) -
+              (posOrder.get(b.posId) ?? Number.MAX_SAFE_INTEGER)
+          ),
+      }));
 
     const totalChallenges = sortItems.length + tagItems.length + dissectionItems.length;
 
