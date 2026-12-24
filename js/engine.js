@@ -199,12 +199,34 @@ function stripContextBrackets(contextStr) {
  * Renders Stage 1 — Tap-only Sort drill.
  * Wrong taps never auto-advance; they show the item's hint and Rule Card peek button.
  */
-export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onBackToMap, sound, speech, icons }) {
-  const items = shuffle(lesson.sort.items);
+export function renderSortDrill(
+  container,
+  {
+    lesson,
+    items: customItems,
+    modeLabel,
+    counterPrefix = 'Word',
+    counterOffset = 0,
+    totalDisplay,
+    mistakeLimit = null,
+    mistakesSoFar = 0,
+    onPeekRule,
+    onComplete,
+    onBackToMap,
+    sound,
+    speech,
+    icons,
+  }
+) {
+  const items = Array.isArray(customItems) ? customItems.slice() : shuffle(lesson.sort.items);
   const buckets = lesson.sort.buckets;
   const total = items.length;
+  const overallTotal = typeof totalDisplay === 'number' ? totalDisplay : total;
+  const stageTitle = modeLabel || `Stage 1 of 2 • ${lesson.realmName}`;
   let currentIndex = 0;
   let firstTryCorrect = 0;
+  let mistakes = 0;
+  const missedItems = [];
   let hadMistake = false;
   let advancing = false;
   let advanceTimer = null;
@@ -217,7 +239,19 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
     advancing = false;
 
     const item = items[currentIndex];
-    const progressPct = Math.round((currentIndex / total) * 100);
+    const displayIndex = counterOffset + currentIndex;
+    const progressPct = Math.round((displayIndex / overallTotal) * 100);
+    const currentMistakes = mistakesSoFar + mistakes;
+    const budgetClass =
+      mistakeLimit !== null && currentMistakes > mistakeLimit
+        ? 'is-over'
+        : mistakeLimit !== null && currentMistakes === mistakeLimit
+          ? 'is-warn'
+          : '';
+    const budgetMarkup =
+      typeof mistakeLimit === 'number'
+        ? `<span class="mistake-budget-badge ${budgetClass}" id="mistake-budget-badge">Mistakes: ${currentMistakes} of ${mistakeLimit} allowed</span>`
+        : '';
     const hasContext = Boolean(item.context);
     const contextMarkup = hasContext
       ? `<p class="sort-context" id="sort-context-display">In this sentence: &ldquo;${formatContextHtml(item.context)}&rdquo;</p>`
@@ -249,12 +283,15 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
           <div class="drill-topbar">
             <span class="drill-stage-label">
               <span class="btn-icon-slot" aria-hidden="true">${icons[lesson.icon] || icons.shield}</span>
-              Stage 1 of 2 • ${escapeHtml(lesson.realmName)}
+              ${escapeHtml(stageTitle)}
             </span>
-            <span class="drill-counter">Word ${currentIndex + 1} of ${total}</span>
+            <div class="drill-topbar-right">
+              ${budgetMarkup}
+              <span class="drill-counter">${escapeHtml(counterPrefix)} ${displayIndex + 1} of ${overallTotal}</span>
+            </div>
           </div>
 
-          <div class="progress-track" role="progressbar" aria-valuenow="${currentIndex}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Sort drill progress">
+          <div class="progress-track" role="progressbar" aria-valuenow="${displayIndex}" aria-valuemin="0" aria-valuemax="${overallTotal}" aria-label="Sort drill progress">
             <div class="progress-fill" style="width: ${progressPct}%;"></div>
           </div>
 
@@ -331,13 +368,25 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
             if (disposed) return;
             currentIndex += 1;
             if (currentIndex >= total) {
-              onComplete({ total, firstTryCorrect });
+              onComplete({ total, firstTryCorrect, mistakes, missedItems });
             } else {
               renderCurrent();
             }
           }, 850);
         } else {
-          hadMistake = true;
+          if (!hadMistake) {
+            hadMistake = true;
+            mistakes += 1;
+            missedItems.push(item);
+            const budgetEl = container.querySelector('#mistake-budget-badge');
+            if (budgetEl && typeof mistakeLimit === 'number') {
+              const totalM = mistakesSoFar + mistakes;
+              budgetEl.textContent = `Mistakes: ${totalM} of ${mistakeLimit} allowed`;
+              budgetEl.classList.remove('is-warn', 'is-over');
+              if (totalM > mistakeLimit) budgetEl.classList.add('is-over');
+              else if (totalM === mistakeLimit) budgetEl.classList.add('is-warn');
+            }
+          }
           sound.playWrong();
           btn.classList.add('is-wrong');
           retriggerClass(btn, 'gentle-shake');
@@ -378,11 +427,31 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
  */
 export function renderTagDrill(
   container,
-  { items, modeLabel, isMixedReview = false, onPeekRule, onItemChange, onComplete, onBackToMap, sound, speech, icons }
+  {
+    items,
+    modeLabel,
+    isMixedReview = false,
+    counterPrefix = 'Sentence',
+    counterOffset = 0,
+    totalDisplay,
+    mistakeLimit = null,
+    mistakesSoFar = 0,
+    finishLabel = 'Finish Quest →',
+    onPeekRule,
+    onItemChange,
+    onComplete,
+    onBackToMap,
+    sound,
+    speech,
+    icons,
+  }
 ) {
   const total = items.length;
+  const overallTotal = typeof totalDisplay === 'number' ? totalDisplay : total;
   let currentIndex = 0;
   let firstTryCorrect = 0;
+  let mistakes = 0;
+  const missedItems = [];
   let hadMistake = false;
   let disposed = false;
 
@@ -398,7 +467,19 @@ export function renderTagDrill(
     const targetSet = new Set(item.targets);
     const foundSet = new Set();
     const targetCount = item.targets.length;
-    const progressPct = Math.round((currentIndex / total) * 100);
+    const displayIndex = counterOffset + currentIndex;
+    const progressPct = Math.round((displayIndex / overallTotal) * 100);
+    const currentMistakes = mistakesSoFar + mistakes;
+    const budgetClass =
+      mistakeLimit !== null && currentMistakes > mistakeLimit
+        ? 'is-over'
+        : mistakeLimit !== null && currentMistakes === mistakeLimit
+          ? 'is-warn'
+          : '';
+    const budgetMarkup =
+      typeof mistakeLimit === 'number'
+        ? `<span class="mistake-budget-badge ${budgetClass}" id="mistake-budget-badge">Mistakes: ${currentMistakes} of ${mistakeLimit} allowed</span>`
+        : '';
     const accent = item.lesson?.accent || (isMixedReview ? 'gold' : 'royal-blue');
     const iconName = isMixedReview ? 'bridge' : (item.lesson?.icon || 'shield');
 
@@ -432,10 +513,13 @@ export function renderTagDrill(
               <span class="btn-icon-slot" aria-hidden="true">${icons[iconName] || icons.shield}</span>
               ${escapeHtml(modeLabel)}
             </span>
-            <span class="drill-counter">Sentence ${currentIndex + 1} of ${total}</span>
+            <div class="drill-topbar-right">
+              ${budgetMarkup}
+              <span class="drill-counter">${escapeHtml(counterPrefix)} ${displayIndex + 1} of ${overallTotal}</span>
+            </div>
           </div>
 
-          <div class="progress-track" role="progressbar" aria-valuenow="${currentIndex}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Sentence drill progress">
+          <div class="progress-track" role="progressbar" aria-valuenow="${displayIndex}" aria-valuemin="0" aria-valuemax="${overallTotal}" aria-label="Sentence drill progress">
             <div class="progress-fill" style="width: ${progressPct}%;"></div>
           </div>
 
@@ -457,7 +541,7 @@ export function renderTagDrill(
 
           <div class="tag-next-row hidden" id="tag-next-row">
             <button type="button" class="btn btn-gold btn-lg" id="tag-next-btn">
-              ${isLast ? 'Finish Quest →' : 'Next →'}
+              ${isLast ? escapeHtml(finishLabel) : 'Next →'}
             </button>
           </div>
         </section>
@@ -494,7 +578,7 @@ export function renderTagDrill(
         if (disposed) return;
         currentIndex += 1;
         if (currentIndex >= total) {
-          onComplete({ total, firstTryCorrect });
+          onComplete({ total, firstTryCorrect, mistakes, missedItems });
         } else {
           renderCurrent();
         }
@@ -540,7 +624,19 @@ export function renderTagDrill(
             `;
           }
         } else {
-          hadMistake = true;
+          if (!hadMistake) {
+            hadMistake = true;
+            mistakes += 1;
+            missedItems.push(item);
+            const budgetEl = container.querySelector('#mistake-budget-badge');
+            if (budgetEl && typeof mistakeLimit === 'number') {
+              const totalM = mistakesSoFar + mistakes;
+              budgetEl.textContent = `Mistakes: ${totalM} of ${mistakeLimit} allowed`;
+              budgetEl.classList.remove('is-warn', 'is-over');
+              if (totalM > mistakeLimit) budgetEl.classList.add('is-over');
+              else if (totalM === mistakeLimit) budgetEl.classList.add('is-warn');
+            }
+          }
           sound.playWrong();
           chip.classList.add('is-wrong');
           retriggerClass(chip, 'gentle-shake');

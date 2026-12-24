@@ -813,6 +813,37 @@ button {
   border: 1.5px solid rgba(44, 30, 20, 0.14);
 }
 
+.drill-topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.mistake-budget-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--gold-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--gold);
+}
+
+.mistake-budget-badge.is-warn {
+  background: var(--gold-soft);
+  border-color: var(--gold-dark);
+  color: var(--ink);
+}
+
+.mistake-budget-badge.is-over {
+  background: var(--ember-soft);
+  border-color: var(--ember);
+  color: var(--ember-dark);
+}
+
 .drill-counter {
   font-size: 0.95rem;
   font-weight: 700;
@@ -1156,6 +1187,19 @@ button {
   color: var(--ink);
   font-weight: 700;
   font-size: 1.04rem;
+}
+
+.goal-banner {
+  max-width: 580px;
+  margin: 14px auto 22px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--royal-blue-soft);
+  border: 2px solid var(--royal-blue);
+  color: var(--ink);
+  font-size: 1.04rem;
+  line-height: 1.5;
+  font-weight: 600;
 }
 
 .center-actions {

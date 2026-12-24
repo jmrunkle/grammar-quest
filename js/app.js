@@ -13,6 +13,10 @@ import {
 
 const STORAGE_KEY = 'grammar_quest_progress_v1';
 const REGISTRY_URL = 'data/lessons/index.json';
+const PASS_THRESHOLD = 80;
+const QUICK_REVIEW_SORT_COUNT = 3;
+const QUICK_REVIEW_TAG_COUNT = 2;
+const QUICK_REVIEW_MAX_MISTAKES = 1;
 
 // Inline medieval SVG icon library (zero external assets).
 const ICONS = {
@@ -150,6 +154,7 @@ const ICONS = {
 function defaultState() {
   return {
     completedRealms: {},
+    realmAttempts: {},
     mixedReview: { bestAccuracy: 0, completedCount: 0 },
     muted: false,
   };
@@ -164,6 +169,10 @@ function loadState() {
       completedRealms:
         parsed && typeof parsed.completedRealms === 'object' && parsed.completedRealms
           ? parsed.completedRealms
+          : {},
+      realmAttempts:
+        parsed && typeof parsed.realmAttempts === 'object' && parsed.realmAttempts
+          ? parsed.realmAttempts
           : {},
       mixedReview:
         parsed && typeof parsed.mixedReview === 'object' && parsed.mixedReview
@@ -399,10 +408,13 @@ function renderMap() {
       const completed = Boolean(record);
 
       let statusPill;
+      const attemptRecord = state.realmAttempts[entry.id];
       if (completed) {
         statusPill = `<span class="pill pill-status-done">Shield Earned • Best ${record.bestAccuracy}%</span>`;
+      } else if (unlocked && attemptRecord && attemptRecord.attempts > 0) {
+        statusPill = `<span class="pill pill-status-ready">Best: ${attemptRecord.bestAccuracy}% • Need ${PASS_THRESHOLD}%</span>`;
       } else if (unlocked) {
-        statusPill = `<span class="pill pill-status-ready">Ready to Quest</span>`;
+        statusPill = `<span class="pill pill-status-ready">Ready • Need ${PASS_THRESHOLD}%</span>`;
       } else {
         statusPill = `<span class="pill pill-status-locked">Locked</span>`;
       }
@@ -470,7 +482,7 @@ function renderMap() {
           ${
             bridgeUnlocked
               ? `Practice random sentences from ${escapeHtml(bridgeNames)}!`
-              : 'Complete the first realm to unlock the Dragon’s Bridge mixed review!'
+              : `Earn ${PASS_THRESHOLD}% in the first realm to unlock the Dragon’s Bridge mixed review!`
           }
         </p>
       </div>
@@ -702,34 +714,278 @@ function startTagStage(lesson, sortResult) {
       const total = sortResult.total + tagResult.total;
       const firstTryCorrect = sortResult.firstTryCorrect + tagResult.firstTryCorrect;
       const accuracy = Math.round((firstTryCorrect / total) * 100);
+      recordAttempt(lesson.id, accuracy);
 
-      const wasCompleted = Boolean(state.completedRealms[lesson.id]);
-      const hadBridgeBefore = isMixedReviewUnlocked();
-      const prevRecord = state.completedRealms[lesson.id] || { bestAccuracy: 0, completedCount: 0 };
+      if (accuracy >= PASS_THRESHOLD) {
+        handleRealmPass(lesson, firstTryCorrect, total, accuracy, false);
+      } else {
+        renderNeedsReview({
+          lesson,
+          firstTryCorrect,
+          total,
+          accuracy,
+          missedSort: sortResult.missedItems || [],
+          missedTag: tagResult.missedItems || [],
+          isAfterQuickReview: false,
+          alreadyMastered: Boolean(state.completedRealms[lesson.id]),
+        });
+      }
+    },
+  });
+}
 
-      state.completedRealms[lesson.id] = {
-        bestAccuracy: Math.max(prevRecord.bestAccuracy, accuracy),
-        completedCount: prevRecord.completedCount + 1,
-        completedAt: new Date().toISOString(),
-      };
-      saveState(state);
+function recordAttempt(lessonId, accuracy) {
+  const prev = state.realmAttempts[lessonId] || { bestAccuracy: 0, attempts: 0 };
+  state.realmAttempts[lessonId] = {
+    bestAccuracy: Math.max(prev.bestAccuracy, accuracy),
+    attempts: prev.attempts + 1,
+  };
+  saveState(state);
+}
 
-      const currentIdx = lessonRegistry.findIndex((e) => e.id === lesson.id);
-      const nextEntry = currentIdx >= 0 && currentIdx + 1 < lessonRegistry.length ? lessonRegistry[currentIdx + 1] : null;
-      const newlyUnlockedRealm = !wasCompleted && nextEntry ? nextEntry : null;
-      const newlyUnlockedBridge = !hadBridgeBefore && isMixedReviewUnlocked();
+function handleRealmPass(lesson, firstTryCorrect, total, accuracy, viaQuickReview) {
+  const wasCompleted = Boolean(state.completedRealms[lesson.id]);
+  const hadBridgeBefore = isMixedReviewUnlocked();
+  const prevRecord = state.completedRealms[lesson.id] || { bestAccuracy: 0, completedCount: 0 };
 
-      renderVictory({
+  state.completedRealms[lesson.id] = {
+    bestAccuracy: Math.max(prevRecord.bestAccuracy, accuracy),
+    completedCount: prevRecord.completedCount + 1,
+    completedAt: new Date().toISOString(),
+  };
+  saveState(state);
+
+  const currentIdx = lessonRegistry.findIndex((e) => e.id === lesson.id);
+  const nextEntry = currentIdx >= 0 && currentIdx + 1 < lessonRegistry.length ? lessonRegistry[currentIdx + 1] : null;
+  const newlyUnlockedRealm = !wasCompleted && nextEntry ? nextEntry : null;
+  const newlyUnlockedBridge = !hadBridgeBefore && isMixedReviewUnlocked();
+
+  renderVictory({
+    lesson,
+    isMixedReview: false,
+    firstTryCorrect,
+    total,
+    accuracy,
+    newlyUnlockedRealm,
+    newlyUnlockedBridge,
+    viaQuickReview,
+  });
+}
+
+function pickUniquePrioritized(missedList, fullPool, maxCount, keyFn) {
+  const picked = [];
+  const seen = new Set();
+
+  for (const item of shuffle(missedList)) {
+    if (picked.length >= maxCount) break;
+    const key = keyFn(item);
+    if (!seen.has(key)) {
+      seen.add(key);
+      picked.push(item);
+    }
+  }
+
+  for (const item of shuffle(fullPool)) {
+    if (picked.length >= maxCount) break;
+    const key = keyFn(item);
+    if (!seen.has(key)) {
+      seen.add(key);
+      picked.push(item);
+    }
+  }
+
+  return picked;
+}
+
+function startQuickReview(lesson, missedSort = [], missedTag = []) {
+  clearActiveView();
+  closeRuleModal();
+  setHeaderRuleButton(true, lesson);
+
+  const sortPool = lesson.sort.items;
+  const tagPool = lesson.tag.sentences.map((s) => ({
+    ...s,
+    prompt: lesson.tag.prompt,
+    targetLabel: lesson.tag.targetLabel,
+    fallbackHint: lesson.tag.fallbackHint,
+    lesson,
+  }));
+
+  const sortItems = pickUniquePrioritized(
+    missedSort,
+    sortPool,
+    Math.min(QUICK_REVIEW_SORT_COUNT, sortPool.length),
+    (item) => `${item.word}|${item.context || ''}`
+  );
+  const tagItems = pickUniquePrioritized(
+    missedTag,
+    tagPool,
+    Math.min(QUICK_REVIEW_TAG_COUNT, tagPool.length),
+    (item) => item.sentence
+  );
+
+  const totalQuestions = sortItems.length + tagItems.length;
+  const modeLabel = `Quick Review • ${lesson.realmName}`;
+
+  const finishReview = (sortRes, tagRes) => {
+    const total = sortRes.total + tagRes.total;
+    const firstTryCorrect = sortRes.firstTryCorrect + tagRes.firstTryCorrect;
+    const mistakes = total - firstTryCorrect;
+    const accuracy = Math.round((firstTryCorrect / total) * 100);
+    recordAttempt(lesson.id, accuracy);
+
+    if (mistakes <= QUICK_REVIEW_MAX_MISTAKES) {
+      handleRealmPass(lesson, firstTryCorrect, total, accuracy, true);
+    } else {
+      renderNeedsReview({
         lesson,
-        isMixedReview: false,
         firstTryCorrect,
         total,
         accuracy,
-        newlyUnlockedRealm,
-        newlyUnlockedBridge,
+        missedSort: sortRes.missedItems || [],
+        missedTag: tagRes.missedItems || [],
+        isAfterQuickReview: true,
+        alreadyMastered: Boolean(state.completedRealms[lesson.id]),
+      });
+    }
+  };
+
+  if (sortItems.length === 0) {
+    activeCleanup = renderTagDrill(appRoot, {
+      items: tagItems,
+      modeLabel,
+      counterPrefix: 'Question',
+      counterOffset: 0,
+      totalDisplay: totalQuestions,
+      mistakeLimit: QUICK_REVIEW_MAX_MISTAKES,
+      mistakesSoFar: 0,
+      finishLabel: 'Finish Quick Review →',
+      sound,
+      speech: SpeechHelper,
+      icons: ICONS,
+      onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+      onBackToMap: renderMap,
+      onComplete: (tagRes) =>
+        finishReview({ total: 0, firstTryCorrect: 0, mistakes: 0, missedItems: [] }, tagRes),
+    });
+    return;
+  }
+
+  activeCleanup = renderSortDrill(appRoot, {
+    lesson,
+    items: sortItems,
+    modeLabel,
+    counterPrefix: 'Question',
+    counterOffset: 0,
+    totalDisplay: totalQuestions,
+    mistakeLimit: QUICK_REVIEW_MAX_MISTAKES,
+    mistakesSoFar: 0,
+    sound,
+    speech: SpeechHelper,
+    icons: ICONS,
+    onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+    onBackToMap: renderMap,
+    onComplete: (sortRes) => {
+      if (tagItems.length === 0) {
+        finishReview(sortRes, { total: 0, firstTryCorrect: 0, mistakes: 0, missedItems: [] });
+        return;
+      }
+      clearActiveView();
+      activeCleanup = renderTagDrill(appRoot, {
+        items: tagItems,
+        modeLabel,
+        counterPrefix: 'Question',
+        counterOffset: sortItems.length,
+        totalDisplay: totalQuestions,
+        mistakeLimit: QUICK_REVIEW_MAX_MISTAKES,
+        mistakesSoFar: sortRes.mistakes,
+        finishLabel: 'Finish Quick Review →',
+        sound,
+        speech: SpeechHelper,
+        icons: ICONS,
+        onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+        onBackToMap: renderMap,
+        onComplete: (tagRes) => finishReview(sortRes, tagRes),
       });
     },
   });
+}
+
+function renderNeedsReview({
+  lesson,
+  firstTryCorrect,
+  total,
+  accuracy,
+  missedSort,
+  missedTag,
+  isAfterQuickReview,
+  alreadyMastered,
+}) {
+  clearActiveView();
+  closeRuleModal();
+  setHeaderRuleButton(true, lesson);
+
+  const heading = isAfterQuickReview
+    ? "Keep Practicing — You've Got This!"
+    : "Almost There! Let's Do a Quick Review";
+  const kicker = isAfterQuickReview
+    ? 'Quick Review Complete'
+    : `${lesson.realmName} • Need ${PASS_THRESHOLD}%`;
+  const goalCopy = alreadyMastered
+    ? `You already hold the ${lesson.shieldName}! Want to sharpen your skills with a quick 5-question review (up to ${QUICK_REVIEW_MAX_MISTAKES} mistake allowed)?`
+    : `Score ${PASS_THRESHOLD}% or higher to earn the ${lesson.shieldName} and unlock the next realm. Try a 5-question Quick Review—up to ${QUICK_REVIEW_MAX_MISTAKES} mistake is allowed!`;
+
+  appRoot.innerHTML = `
+    <div class="view-stack" data-accent="${escapeHtml(lesson.accent || 'royal-blue')}">
+      <section class="scroll-card center-card">
+        <div class="victory-crest" aria-hidden="true">${ICONS.scroll}</div>
+        <div class="scroll-kicker">${escapeHtml(kicker)}</div>
+        <h1 class="scroll-title">${escapeHtml(heading)}</h1>
+
+        <div class="score-pill-row">
+          <div class="score-stat">
+            <div class="score-stat-num">${firstTryCorrect} / ${total}</div>
+            <div class="score-stat-label">First-Try Answers</div>
+          </div>
+          <div class="score-stat">
+            <div class="score-stat-num">${accuracy}%</div>
+            <div class="score-stat-label">Goal: ${PASS_THRESHOLD}%</div>
+          </div>
+        </div>
+
+        <div class="goal-banner">${escapeHtml(goalCopy)}</div>
+
+        <div class="center-actions">
+          <button type="button" class="btn btn-gold btn-lg" id="quick-review-btn">
+            Start Quick Review (5 Questions) →
+          </button>
+          <button type="button" class="btn btn-parchment btn-lg" id="review-rule-btn">
+            <span class="btn-icon-slot" aria-hidden="true">${ICONS.scroll}</span>
+            <span>Peek at Rule Card</span>
+          </button>
+        </div>
+
+        <div class="center-actions" style="margin-top: 12px;">
+          <button type="button" class="btn btn-subtle" id="retry-full-btn">Try Full Quest Again</button>
+          <button type="button" class="btn btn-subtle" id="review-map-btn">
+            <span class="btn-icon-slot" aria-hidden="true">${ICONS.back}</span>
+            <span>Return to Map</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  `;
+
+  appRoot.querySelector('#quick-review-btn').addEventListener('click', () => {
+    startQuickReview(lesson, missedSort, missedTag);
+  });
+  appRoot.querySelector('#review-rule-btn').addEventListener('click', () => {
+    openRuleModal(lesson);
+  });
+  appRoot.querySelector('#retry-full-btn').addEventListener('click', () => {
+    startLessonQuest(lesson);
+  });
+  appRoot.querySelector('#review-map-btn').addEventListener('click', renderMap);
 }
 
 async function startMixedReview() {
@@ -818,6 +1074,7 @@ function renderVictory({
   accuracy,
   newlyUnlockedRealm,
   newlyUnlockedBridge,
+  viaQuickReview = false,
 }) {
   clearActiveView();
   closeRuleModal();
@@ -845,7 +1102,9 @@ function renderVictory({
   const title = isMixedReview ? "Dragon's Bridge Crossed!" : `${lesson.shieldName} Earned!`;
   const subtitle = isMixedReview
     ? 'Amazing job spotting different parts of speech across the realms!'
-    : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
+    : viaQuickReview
+      ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
+      : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
 
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(isMixedReview ? 'gold' : lesson.accent || 'gold')}">
@@ -956,6 +1215,7 @@ resetProgressBtn.addEventListener('click', () => {
     const fresh = defaultState();
     fresh.muted = state.muted;
     state.completedRealms = fresh.completedRealms;
+    state.realmAttempts = fresh.realmAttempts;
     state.mixedReview = fresh.mixedReview;
     saveState(state);
     renderMap();
