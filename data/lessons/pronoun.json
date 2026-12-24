@@ -68,59 +68,78 @@
     "fallbackHint": "Ask: Which word is standing in for a person, animal, or thing's name?",
     "sentences": [
       {
-        "sentence": "She fed the little puppy.",
-        "words": ["She", "fed", "the", "little", "puppy."],
-        "targets": [0],
+        "sentence": "The friendly knight waved to them.",
+        "words": ["The", "friendly", "knight", "waved", "to", "them."],
+        "targets": [5],
         "hints": {
-          "1": "'Fed' tells what she did—it is a verb, not a stand-in word.",
-          "2": "'The' is just a little helper word pointing to 'puppy.'",
-          "3": "'Little' describes what kind of puppy—that's an adjective.",
-          "4": "'Puppy' is the actual animal's name (a noun), not a pronoun."
+          "0": "'The' is a little helper word before the noun phrase.",
+          "1": "'Friendly' describes what kind of knight—that's an adjective.",
+          "2": "'Knight' is the actual person's name (a noun), not a stand-in word.",
+          "3": "'Waved' tells what the knight did—it is a verb.",
+          "4": "'To' shows direction (a preposition). Look right after it for a word standing in for people!"
         }
       },
       {
-        "sentence": "They walked to the barn.",
-        "words": ["They", "walked", "to", "the", "barn."],
-        "targets": [0],
+        "sentence": "A little robin sang to us.",
+        "words": ["A", "little", "robin", "sang", "to", "us."],
+        "targets": [5],
         "hints": {
-          "1": "'Walked' is an action word (a verb), not a pronoun.",
-          "2": "'To' shows direction—it's a guide word (a preposition).",
-          "3": "'The' is a little helper word before the noun 'barn.'",
-          "4": "'Barn' names a real place (a noun). Look for the word standing in for people!"
+          "0": "'A' is a little helper word pointing to 'robin.'",
+          "1": "'Little' describes the robin—that's an adjective.",
+          "2": "'Robin' names the bird itself (a noun), not a pronoun.",
+          "3": "'Sang' tells the action (a verb), not a stand-in word.",
+          "4": "'To' is a preposition showing direction. Look right after it for the pronoun!"
         }
       },
       {
-        "sentence": "We saw him at the gate.",
-        "words": ["We", "saw", "him", "at", "the", "gate."],
+        "sentence": "The kitten followed him into the barn.",
+        "words": ["The", "kitten", "followed", "him", "into", "the", "barn."],
+        "targets": [3],
+        "hints": {
+          "0": "'The' is a little helper word before 'kitten.'",
+          "1": "'Kitten' is a noun (the animal's name), not a pronoun.",
+          "2": "'Followed' tells what the kitten did (a verb).",
+          "4": "'Into' shows direction (a preposition), not a stand-in word.",
+          "5": "'The' is a little helper word pointing to 'barn.'",
+          "6": "'Barn' names a real place (a noun)."
+        }
+      },
+      {
+        "sentence": "Mother gave me a sweet apple, and I smiled.",
+        "words": ["Mother", "gave", "me", "a", "sweet", "apple,", "and", "I", "smiled."],
+        "targets": [2, 7],
+        "hints": {
+          "0": "'Mother' is a noun naming a person—not a stand-in word.",
+          "1": "'Gave' tells the action (a verb), not a pronoun.",
+          "3": "'A' is a little helper word before 'sweet apple.'",
+          "4": "'Sweet' describes the apple (an adjective).",
+          "5": "'Apple' is a noun naming the fruit.",
+          "6": "'And' is a conjunction joining two parts of the sentence.",
+          "8": "'Smiled' tells the action (a verb)."
+        }
+      },
+      {
+        "sentence": "The puppy chased it, and she laughed.",
+        "words": ["The", "puppy", "chased", "it,", "and", "she", "laughed."],
+        "targets": [3, 5],
+        "hints": {
+          "0": "'The' is a little helper word before 'puppy.'",
+          "1": "'Puppy' names the animal itself (a noun), not a pronoun.",
+          "2": "'Chased' tells what the puppy did (a verb).",
+          "4": "'And' is a conjunction joining the two halves of the sentence.",
+          "6": "'Laughed' tells what she did (a verb)."
+        }
+      },
+      {
+        "sentence": "We met her by the tall tree.",
+        "words": ["We", "met", "her", "by", "the", "tall", "tree."],
         "targets": [0, 2],
         "hints": {
-          "1": "'Saw' tells what we did (a verb), not a stand-in word.",
-          "3": "'At' shows where (a preposition), not a pronoun.",
-          "4": "'The' is a little helper word pointing to 'gate.'",
-          "5": "'Gate' is a noun (the name of a thing)."
-        }
-      },
-      {
-        "sentence": "It landed on the tall tree.",
-        "words": ["It", "landed", "on", "the", "tall", "tree."],
-        "targets": [0],
-        "hints": {
-          "1": "'Landed' tells the action (a verb), not a pronoun.",
-          "2": "'On' shows position (a preposition).",
-          "3": "'The' is a little helper word before a noun.",
-          "4": "'Tall' describes the tree (an adjective).",
-          "5": "'Tree' is the actual name of a thing (a noun)."
-        }
-      },
-      {
-        "sentence": "He gave me a bright apple.",
-        "words": ["He", "gave", "me", "a", "bright", "apple."],
-        "targets": [0, 2],
-        "hints": {
-          "1": "'Gave' tells the action (a verb), not a stand-in word.",
-          "3": "'A' is a little helper word before 'apple.'",
-          "4": "'Bright' describes the apple (an adjective).",
-          "5": "'Apple' is the noun (it names the fruit)."
+          "1": "'Met' tells what we did (a verb), not a stand-in word.",
+          "3": "'By' shows where (a preposition), not a pronoun.",
+          "4": "'The' is a little helper word before 'tall tree.'",
+          "5": "'Tall' describes the tree (an adjective).",
+          "6": "'Tree' is the actual name of a thing (a noun)."
         }
       }
     ]
