@@ -453,15 +453,19 @@ export function renderTagDrill(
   const overallTotal = typeof totalDisplay === 'number' ? totalDisplay : total;
   let currentIndex = 0;
   let firstTryCorrect = 0;
+  let totalTargets = 0;
+  let firstTryTargets = 0;
   let mistakes = 0;
   const missedItems = [];
   let hadMistake = false;
+  let sentenceWrongTaps = 0;
   let disposed = false;
 
   function renderCurrent() {
     if (disposed) return;
     speech.stop();
     hadMistake = false;
+    sentenceWrongTaps = 0;
 
     const item = items[currentIndex];
     if (typeof onItemChange === 'function') {
@@ -581,7 +585,7 @@ export function renderTagDrill(
         if (disposed) return;
         currentIndex += 1;
         if (currentIndex >= total) {
-          onComplete({ total, firstTryCorrect, mistakes, missedItems });
+          onComplete({ total, firstTryCorrect, totalTargets, firstTryTargets, mistakes, missedItems });
         } else {
           renderCurrent();
         }
@@ -603,6 +607,8 @@ export function renderTagDrill(
 
           if (foundSet.size === targetCount) {
             if (!hadMistake) firstTryCorrect += 1;
+            totalTargets += targetCount;
+            firstTryTargets += Math.max(0, targetCount - sentenceWrongTaps);
             sound.playFanfare();
             wordChips.forEach((otherChip) => {
               if (!otherChip.classList.contains('is-found')) {
@@ -627,6 +633,7 @@ export function renderTagDrill(
             `;
           }
         } else {
+          sentenceWrongTaps += 1;
           if (!hadMistake) {
             hadMistake = true;
             mistakes += 1;

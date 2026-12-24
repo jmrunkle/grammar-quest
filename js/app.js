@@ -1067,6 +1067,7 @@ function renderStageTransition(lesson, sortResult, onContinue) {
   sound.playFanfare();
 
   const sortPct = Math.round((sortResult.firstTryCorrect / sortResult.total) * 100);
+  const totalTagTargets = lesson.tag.sentences.reduce((sum, s) => sum + s.targets.length, 0);
 
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(lesson.accent || 'royal-blue')}">
@@ -1076,7 +1077,7 @@ function renderStageTransition(lesson, sortResult, onContinue) {
         <h1 class="scroll-title">Well Sorted, Brave Explorer!</h1>
         <p class="rule-summary">
           You got <strong>${sortResult.firstTryCorrect} of ${sortResult.total}</strong> on the first try (${sortPct}%).
-          Now let's find <strong>${escapeHtml(lesson.tag.targetLabel)}</strong> words hiding inside real sentences!
+          Now let's find all <strong>${totalTagTargets} ${escapeHtml(lesson.tag.targetLabel)}</strong> words hiding inside sentences!
         </p>
 
         <div class="center-actions">
@@ -1119,8 +1120,8 @@ function startTagStage(lesson, sortResult) {
     onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
     onBackToMap: renderMap,
     onComplete: (tagResult) => {
-      const total = sortResult.total + tagResult.total;
-      const firstTryCorrect = sortResult.firstTryCorrect + tagResult.firstTryCorrect;
+      const total = sortResult.total + tagResult.totalTargets;
+      const firstTryCorrect = sortResult.firstTryCorrect + tagResult.firstTryTargets;
       const accuracy = Math.round((firstTryCorrect / total) * 100);
       recordAttempt(lesson.id, accuracy);
 
