@@ -200,6 +200,50 @@ const ICONS = {
   </svg>`,
 };
 
+const ACCENT_PALETTE = {
+  'royal-blue': { fill: '#2B4C7E', rim: '#1F3860' },
+  'forest-green': { fill: '#2E6F40', rim: '#21522F' },
+  ember: { fill: '#B83B2A', rim: '#8E2B1E' },
+  teal: { fill: '#1F6E78', rim: '#154E56' },
+  plum: { fill: '#6B3E75', rim: '#4D2B54' },
+  ochre: { fill: '#A6631B', rim: '#7A4710' },
+  indigo: { fill: '#3C4B8C', rim: '#2A3566' },
+  crimson: { fill: '#9E2F3E', rim: '#75202C' },
+  gold: { fill: '#C88A2B', rim: '#9B6619' },
+};
+
+function getSvgInner(svgMarkup) {
+  const match = String(svgMarkup || '').match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+  return match ? match[1] : '';
+}
+
+/**
+ * Renders a medieval shield containing the realm's matching emblem icon.
+ * @param {{ icon?: string, accent?: string }} entry
+ * @param {{ earned?: boolean }} [opts]
+ */
+function renderRealmShield(entry, { earned = true } = {}) {
+  const emblemKey = !entry?.icon || entry.icon === 'shield' ? 'sword' : entry.icon;
+  const emblemInner = getSvgInner(ICONS[emblemKey] || ICONS.sword);
+  const colors = ACCENT_PALETTE[entry?.accent] || ACCENT_PALETTE['royal-blue'];
+
+  if (!earned) {
+    return `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M32 5 L53 13 L51 33 C50 44.5 42.5 53 32 59 C21.5 53 14 44.5 13 33 L11 13 Z" fill="#EFE2C1" stroke="#BFA371" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round"/>
+      <g opacity="0.34">
+        <svg x="14" y="12" width="36" height="36" viewBox="0 0 64 64">${emblemInner}</svg>
+      </g>
+    </svg>`;
+  }
+
+  return `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M32 4 L54 12 L52 33 C51 45 43 54 32 60 C21 54 13 45 12 33 L10 12 Z" fill="#C88A2B" stroke="#2C1E14" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M32 9 L49 15.5 L47.5 32.5 C46.7 42.2 40.5 49.5 32 54.4 C23.5 49.5 17.3 42.2 16.5 32.5 L15 15.5 Z" fill="${colors.fill}" stroke="${colors.rim}" stroke-width="1"/>
+    <circle cx="32" cy="30" r="16.5" fill="#FFFDF5" fill-opacity="0.94" stroke="#E8B85B" stroke-width="1.4"/>
+    <svg x="17" y="15" width="30" height="30" viewBox="0 0 64 64">${emblemInner}</svg>
+  </svg>`;
+}
+
 const PROFILE_AVATARS = ['dragon', 'shield', 'sword', 'lantern', 'gem', 'crown'];
 const PRESET_NAMES = ['Brave Knight', 'Dragon Rider', 'Star Explorer', 'Wise Owl'];
 
@@ -425,7 +469,7 @@ function openRuleModal(lesson) {
     <div class="scroll-card modal-panel" data-accent="${escapeHtml(lesson.accent || 'gold')}">
       <div class="scroll-header">
         <div class="scroll-badge-row">
-          <div class="scroll-icon-box" aria-hidden="true">${ICONS[lesson.icon] || ICONS.scroll}</div>
+          <div class="scroll-icon-box" aria-hidden="true">${renderRealmShield(lesson, { earned: true })}</div>
           <div>
             <div class="scroll-kicker">${escapeHtml(lesson.realmName)} • ${escapeHtml(lesson.subtitle)}</div>
             <h2 class="scroll-title" id="rule-modal-title">${escapeHtml(lesson.title)} — Rule Card</h2>
@@ -753,8 +797,8 @@ function renderMap() {
     .map((entry) => {
       const earned = Boolean(profile.completedRealms[entry.id]);
       return `
-        <span class="shield-slot ${earned ? 'is-earned' : 'is-empty'}">
-          <span class="shield-slot-icon" aria-hidden="true">${earned ? ICONS.shield : ICONS.shieldEmpty}</span>
+        <span class="shield-slot ${earned ? 'is-earned' : 'is-empty'}" data-accent="${escapeHtml(entry.accent || 'royal-blue')}">
+          <span class="shield-slot-icon" aria-hidden="true">${renderRealmShield(entry, { earned })}</span>
           <span>${escapeHtml(entry.title.replace(/^The\s+/i, ''))}</span>
         </span>
       `;
@@ -796,7 +840,7 @@ function renderMap() {
       return `
         <article class="realm-card ${completed ? 'is-completed' : ''} ${unlocked ? 'is-unlocked' : 'is-locked'}" data-accent="${escapeHtml(entry.accent || 'royal-blue')}">
           <div class="realm-emblem" aria-hidden="true">
-            ${unlocked ? ICONS[entry.icon] || ICONS.shield : ICONS.lock}
+            ${unlocked ? renderRealmShield(entry, { earned: true }) : ICONS.lock}
             ${completed ? `<span class="realm-check-badge">${ICONS.check}</span>` : ''}
           </div>
 
@@ -978,7 +1022,7 @@ function renderIntroScroll(lesson) {
       <section class="scroll-card">
         <div class="scroll-header">
           <div class="scroll-badge-row">
-            <div class="scroll-icon-box" aria-hidden="true">${ICONS[lesson.icon] || ICONS.scroll}</div>
+            <div class="scroll-icon-box" aria-hidden="true">${renderRealmShield(lesson, { earned: true })}</div>
             <div>
               <div class="scroll-kicker">${escapeHtml(lesson.realmName)} • ${escapeHtml(lesson.subtitle)}</div>
               <h1 class="scroll-title">${escapeHtml(lesson.title)}: ${escapeHtml(lesson.subtitle)}</h1>
@@ -1072,7 +1116,7 @@ function renderStageTransition(lesson, sortResult, onContinue) {
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(lesson.accent || 'royal-blue')}">
       <section class="scroll-card center-card">
-        <div class="victory-crest shield-pop" aria-hidden="true">${ICONS[lesson.icon] || ICONS.shield}</div>
+        <div class="victory-crest shield-pop" aria-hidden="true">${renderRealmShield(lesson, { earned: true })}</div>
         <div class="scroll-kicker">Stage 1 Complete!</div>
         <h1 class="scroll-title">Well Sorted, Brave Explorer!</h1>
         <p class="rule-summary">
@@ -1528,7 +1572,7 @@ function renderVictory({
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
       <section class="scroll-card center-card">
-        <div class="victory-crest shield-pop" aria-hidden="true">${isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : ICONS.shield}</div>
+        <div class="victory-crest shield-pop" aria-hidden="true">${isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
         <div class="scroll-kicker">${isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
         <h1 class="scroll-title">${escapeHtml(title)}</h1>
         <p class="rule-summary">${escapeHtml(subtitle)}</p>
