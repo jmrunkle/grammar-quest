@@ -348,7 +348,7 @@ export function renderSortDrill(container, { lesson, onPeekRule, onComplete, onB
  */
 export function renderTagDrill(
   container,
-  { items, modeLabel, isMixedReview = false, onPeekRule, onComplete, onBackToMap, sound, speech, icons }
+  { items, modeLabel, isMixedReview = false, onPeekRule, onItemChange, onComplete, onBackToMap, sound, speech, icons }
 ) {
   const total = items.length;
   let currentIndex = 0;
@@ -362,6 +362,9 @@ export function renderTagDrill(
     hadMistake = false;
 
     const item = items[currentIndex];
+    if (typeof onItemChange === 'function') {
+      onItemChange(item);
+    }
     const targetSet = new Set(item.targets);
     const foundSet = new Set();
     const targetCount = item.targets.length;
