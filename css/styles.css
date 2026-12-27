@@ -711,6 +711,56 @@ button {
 }
 
 /* Dragon's Bridge & Keep Cards */
+.daily-card {
+  background: linear-gradient(135deg, #FFFDF5 0%, #FBF0D3 55%, #E1F2E6 100%);
+  border: 2.5px solid var(--gold);
+  border-left: 8px solid var(--forest-green);
+}
+
+.daily-card.is-locked {
+  background: var(--bg-parchment-mid);
+  border-color: var(--border-strong);
+  border-left-color: var(--border-strong);
+}
+
+.daily-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.daily-focus-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pill-focus {
+  background: var(--accent-soft, var(--ember-soft));
+  color: var(--accent-dark, var(--ember-dark));
+  border: 1px solid var(--accent, var(--ember));
+}
+
+.streak-pill {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #D97706;
+}
+
+.daily-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-actions .btn {
+  width: 100%;
+}
+
 .bridge-card {
   margin-top: 4px;
   background: linear-gradient(135deg, #FFFBF0 0%, #F4E6C5 100%);

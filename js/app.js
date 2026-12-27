@@ -199,6 +199,11 @@ const ICONS = {
     <path d="M22 37 L26 48" stroke="#9E2F3E" stroke-width="4" stroke-linecap="round"/>
     <path d="M52 21 L57 17 M54 32 H59 M52 43 L57 47" stroke="#C88A2B" stroke-width="3" stroke-linecap="round"/>
   </svg>`,
+
+  flame: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M33 8 C37 19 49 26 49 39 C49 49 41.5 56 32 56 C22.5 56 15 49 15 39 C15 31 20 25 23 21 C23 26 26 29 29 28 C28 21 30 14 33 8 Z" fill="#D97706" stroke="#2C1E14" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M33 24 C36 30 41 34 41 41 C41 46.5 37 50 32 50 C27 50 23 46.5 23 41 C23 36 27 32 30 29 C30.5 31.5 32 32.5 33 24 Z" fill="#FBF0D3" stroke="#B83B2A" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>`,
 };
 
 const ACCENT_PALETTE = {
@@ -453,6 +458,26 @@ function clearActiveView() {
 function buildRuleSpeechText(lesson) {
   const examples = lesson.ruleCard.examples.join(', ');
   return `${lesson.title}, ${lesson.subtitle}. ${lesson.ruleCard.summary} The Ask Test: ${lesson.ruleCard.askTest} Examples: ${examples}.`;
+}
+
+function getLocalDateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function pickWeighted(items, weightFn) {
+  const weights = items.map((item) => Math.max(0.1, Number(weightFn(item)) || 1));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < items.length; i += 1) {
+    r -= weights[i];
+    if (r <= 0) return items[i];
+  }
+  return items[items.length - 1];
 }
 
 function recordMistake({ pos, mode = 'sort', itemKey = '' } = {}) {
@@ -1117,6 +1142,75 @@ function renderMap() {
     </article>
   `;
 
+  const completedEntries = lessonRegistry.filter((entry) => Boolean(profile.completedRealms[entry.id]));
+  const completedIds = completedEntries.map((entry) => entry.id);
+  const dailyUnlocked = completedEntries.length >= 1;
+  const todayKey = getLocalDateKey(0);
+  const doneToday = dailyUnlocked && profile.dailyDrill.lastCompletedDate === todayKey;
+  const troubleSummary = getTroubleCounts(profile, completedIds).slice(0, 3);
+  const focusPills =
+    troubleSummary.length > 0
+      ? troubleSummary
+          .map(({ pos, count }) => {
+            const entry = lessonRegistry.find((e) => e.id === pos);
+            const label = entry ? entry.title.replace(/^The\s+/i, '') : pos;
+            return `<span class="pill pill-focus" data-accent="${escapeHtml(entry?.accent || 'ember')}">${escapeHtml(label)} (${count})</span>`;
+          })
+          .join('')
+      : '<span class="pill pill-status-ready">Balanced Review</span>';
+
+  const streakPill =
+    profile.dailyDrill.streak > 0
+      ? `<span class="pill streak-pill">${profile.dailyDrill.streak}-Day Streak</span>`
+      : '';
+
+  const dailyMarkup = dailyUnlocked
+    ? `
+      <article class="realm-card daily-card is-unlocked" data-accent="gold">
+        <div class="realm-emblem" aria-hidden="true">${ICONS.flame}</div>
+        <div class="realm-body">
+          <div class="realm-meta">
+            <span class="pill pill-lesson">Daily Drill</span>
+            <span class="pill ${doneToday ? 'pill-status-done' : 'pill-status-ready'}">${doneToday ? "Today's Drill Complete ✓" : 'Ready for Today!'}</span>
+            ${streakPill}
+          </div>
+          <h3 class="realm-name">Daily Trouble-Area Drill</h3>
+          <p class="realm-subtitle">4 Sort + 4 Tag + 1 Mini Dissection • Clears your oldest misses on first-try wins!</p>
+          <div class="daily-focus-row">
+            <span class="daily-focus-label">Focus:</span>
+            ${focusPills}
+          </div>
+        </div>
+        <div class="realm-action daily-actions">
+          <button type="button" class="btn ${doneToday ? 'btn-gold' : 'btn-forest'} btn-lg" id="start-daily-btn">
+            ${doneToday ? 'Practice Again →' : 'Start Daily Drill →'}
+          </button>
+          <button type="button" class="btn btn-parchment" id="open-trouble-btn">
+            Trouble Spots (${profile.mistakeLog.length})
+          </button>
+        </div>
+      </article>
+    `
+    : `
+      <article class="realm-card daily-card is-locked" data-accent="gold">
+        <div class="realm-emblem" aria-hidden="true">${ICONS.lock}</div>
+        <div class="realm-body">
+          <div class="realm-meta">
+            <span class="pill pill-lesson">Daily Drill</span>
+            <span class="pill pill-status-locked">Locked</span>
+          </div>
+          <h3 class="realm-name">Daily Trouble-Area Drill</h3>
+          <p class="realm-subtitle">Earn your first Quest Shield to unlock the Daily Drill and Trouble Spots tracker!</p>
+        </div>
+        <div class="realm-action">
+          <button type="button" class="btn btn-parchment btn-lg" disabled>
+            <span class="btn-icon-slot" aria-hidden="true">${ICONS.lock}</span>
+            <span>Locked</span>
+          </button>
+        </div>
+      </article>
+    `;
+
   appRoot.innerHTML = `
     <div class="view-stack">
       <section class="map-hero">
@@ -1134,6 +1228,8 @@ function renderMap() {
         <div class="hero-dragon" aria-hidden="true">${ICONS.dragon}</div>
       </section>
 
+      ${dailyMarkup}
+
       <h2 class="map-section-title">
         <span class="btn-icon-slot" aria-hidden="true">${ICONS.sword}</span>
         Choose Your Realm
@@ -1146,6 +1242,16 @@ function renderMap() {
       </section>
     </div>
   `;
+
+  const dailyBtn = appRoot.querySelector('#start-daily-btn');
+  if (dailyBtn) {
+    dailyBtn.addEventListener('click', () => startDailyDrill());
+  }
+
+  const troubleBtn = appRoot.querySelector('#open-trouble-btn');
+  if (troubleBtn) {
+    troubleBtn.addEventListener('click', () => openTroubleModal());
+  }
 
   appRoot.querySelectorAll('[data-start-realm]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -1702,10 +1808,13 @@ async function startMixedReview() {
 function renderVictory({
   lesson,
   isMixedReview,
+  isDailyDrill = false,
   isKeepFinale = false,
   firstTryCorrect,
   total,
   accuracy,
+  redeemedCount = 0,
+  dailyStreak = 0,
   newlyUnlockedRealm,
   newlyUnlockedBridge,
   viaQuickReview = false,
@@ -1727,30 +1836,40 @@ function renderVictory({
   if (newlyUnlockedBridge) {
     unlockLines.push("Dragon's Bridge (Mixed Review) is now open!");
   }
+  if (isDailyDrill && redeemedCount > 0) {
+    unlockLines.push(`Cleared ${redeemedCount} trouble ${redeemedCount === 1 ? 'spot' : 'spots'} from your log!`);
+  }
+  if (isDailyDrill && dailyStreak > 0) {
+    unlockLines.push(`Daily Drill Streak: ${dailyStreak} ${dailyStreak === 1 ? 'day' : 'days'}!`);
+  }
 
   const unlockBanner =
     unlockLines.length > 0
       ? `<div class="unlock-banner">${unlockLines.map(escapeHtml).join('<br>')}</div>`
       : '';
 
-  const title = isKeepFinale
-    ? "Dragon's Keep Crown Earned!"
-    : isMixedReview
-      ? "Dragon's Bridge Crossed!"
-      : `${lesson.shieldName} Earned!`;
-  const subtitle = isKeepFinale
-    ? 'Incredible! You sorted, tagged, and dissected whole sentences across every single part of speech!'
-    : isMixedReview
-      ? 'Amazing job spotting different parts of speech across the realms!'
-      : viaQuickReview
-        ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
-        : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
+  const title = isDailyDrill
+    ? 'Daily Drill Complete!'
+    : isKeepFinale
+      ? "Dragon's Keep Crown Earned!"
+      : isMixedReview
+        ? "Dragon's Bridge Crossed!"
+        : `${lesson.shieldName} Earned!`;
+  const subtitle = isDailyDrill
+    ? 'Great daily practice keeping your parts of speech sharp!'
+    : isKeepFinale
+      ? 'Incredible! You sorted, tagged, and dissected whole sentences across every single part of speech!'
+      : isMixedReview
+        ? 'Amazing job spotting different parts of speech across the realms!'
+        : viaQuickReview
+          ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
+          : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
 
   appRoot.innerHTML = `
-    <div class="view-stack" data-accent="${escapeHtml(isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
+    <div class="view-stack" data-accent="${escapeHtml(isDailyDrill || isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
       <section class="scroll-card center-card">
-        <div class="victory-crest shield-pop" aria-hidden="true">${isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
-        <div class="scroll-kicker">${isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
+        <div class="victory-crest shield-pop" aria-hidden="true">${isDailyDrill ? ICONS.flame : isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
+        <div class="scroll-kicker">${isDailyDrill ? 'Daily Practice Complete' : isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
         <h1 class="scroll-title">${escapeHtml(title)}</h1>
         <p class="rule-summary">${escapeHtml(subtitle)}</p>
 
@@ -1761,7 +1880,7 @@ function renderVictory({
         <div class="score-pill-row">
           <div class="score-stat">
             <div class="score-stat-num">${firstTryCorrect} / ${total}</div>
-            <div class="score-stat-label">${isKeepFinale ? 'First-Try Steps' : 'First-Try Answers'}</div>
+            <div class="score-stat-label">${isDailyDrill || isKeepFinale ? 'First-Try Steps' : 'First-Try Answers'}</div>
           </div>
           <div class="score-stat">
             <div class="score-stat-num">${accuracy}%</div>
@@ -1774,7 +1893,7 @@ function renderVictory({
         <div class="center-actions">
           <button type="button" class="btn btn-primary btn-lg" id="victory-map-btn">Return to Map</button>
           <button type="button" class="btn btn-gold btn-lg" id="victory-replay-btn">
-            ${isKeepFinale ? 'Play Keep Again' : isMixedReview ? 'Cross Again' : 'Play Again'}
+            ${isDailyDrill ? 'Drill Again' : isKeepFinale ? 'Play Keep Again' : isMixedReview ? 'Cross Again' : 'Play Again'}
           </button>
         </div>
       </section>
@@ -1783,7 +1902,9 @@ function renderVictory({
 
   appRoot.querySelector('#victory-map-btn').addEventListener('click', renderMap);
   appRoot.querySelector('#victory-replay-btn').addEventListener('click', () => {
-    if (isKeepFinale) {
+    if (isDailyDrill) {
+      startDailyDrill();
+    } else if (isKeepFinale) {
       startDragonsKeep();
     } else if (isMixedReview) {
       startMixedReview();
@@ -1791,6 +1912,258 @@ function renderVictory({
       renderIntroScroll(lesson);
     }
   });
+}
+
+async function startDailyDrill() {
+  clearActiveView();
+  closeRuleModal();
+
+  try {
+    const profile = getActiveProfile();
+    const completedEntries = lessonRegistry.filter((entry) => Boolean(profile.completedRealms[entry.id]));
+    if (completedEntries.length === 0) {
+      renderMap();
+      return;
+    }
+
+    const [loadedLessons, keepRes] = await Promise.all([
+      Promise.all(completedEntries.map((entry) => loadLesson(entry))),
+      fetch(KEEP_CHALLENGES_URL),
+    ]);
+    const keepData = keepRes.ok ? await keepRes.json() : { sentences: [] };
+
+    const lessonsById = {};
+    const posBuckets = loadedLessons.map((lesson) => {
+      lessonsById[lesson.id] = lesson;
+      const ownBucket = lesson.sort.buckets.find((b) => b.id === lesson.id);
+      return {
+        id: lesson.id,
+        label: ownBucket ? ownBucket.label : lesson.title.replace(/^The\s+/i, ''),
+      };
+    });
+    const completedIds = loadedLessons.map((l) => l.id);
+    const troubleList = getTroubleCounts(profile, completedIds);
+    const troubleMap = new Map(troubleList.map(({ pos, count }) => [pos, count]));
+    const missedKeys = new Set((profile.mistakeLog || []).map((m) => m.itemKey).filter(Boolean));
+    const posOrder = new Map(lessonRegistry.map((entry, idx) => [entry.id, idx]));
+
+    const weightForPos = (posId) => 1 + (troubleMap.get(posId) || 0) * 3;
+
+    // 1. Build 4 Sort items weighted toward trouble areas
+    const sortPools = new Map();
+    for (const lesson of loadedLessons) {
+      const ownItems =
+        loadedLessons.length === 1
+          ? lesson.sort.items
+          : lesson.sort.items.filter((item) => item.answer === lesson.id);
+      const source = ownItems.length > 0 ? ownItems : lesson.sort.items;
+      const prioritized = [
+        ...shuffle(source.filter((i) => missedKeys.has(i.word))),
+        ...shuffle(source.filter((i) => !missedKeys.has(i.word))),
+      ];
+      sortPools.set(lesson.id, prioritized);
+    }
+
+    const sortItems = [];
+    const usedSortKeys = new Set();
+    const bucketCount = Math.min(4, loadedLessons.length);
+    for (let i = 0; i < 4; i += 1) {
+      const availableLessons = loadedLessons.filter((l) =>
+        (sortPools.get(l.id) || []).some((it) => !usedSortKeys.has(`${l.id}|${it.word}`))
+      );
+      if (availableLessons.length === 0) break;
+      const chosenLesson = pickWeighted(availableLessons, (l) => weightForPos(l.id));
+      const candidate = (sortPools.get(chosenLesson.id) || []).find(
+        (it) => !usedSortKeys.has(`${chosenLesson.id}|${it.word}`)
+      );
+      if (!candidate) continue;
+      usedSortKeys.add(`${chosenLesson.id}|${candidate.word}`);
+
+      if (loadedLessons.length === 1) {
+        sortItems.push({ ...candidate, lesson: chosenLesson, buckets: chosenLesson.sort.buckets, prompt: chosenLesson.sort.prompt });
+      } else {
+        const correctBucket = posBuckets.find((b) => b.id === chosenLesson.id);
+        const distractors = shuffle(posBuckets.filter((b) => b.id !== chosenLesson.id)).slice(0, bucketCount - 1);
+        sortItems.push({
+          ...candidate,
+          lesson: chosenLesson,
+          prompt: 'Which part of speech is this word?',
+          buckets: shuffle([correctBucket, ...distractors]),
+        });
+      }
+    }
+
+    // 2. Build 4 Tag sentences weighted toward trouble areas
+    const tagPools = new Map();
+    for (const lesson of loadedLessons) {
+      const sents = [
+        ...shuffle(lesson.tag.sentences.filter((s) => missedKeys.has(s.sentence))),
+        ...shuffle(lesson.tag.sentences.filter((s) => !missedKeys.has(s.sentence))),
+      ];
+      tagPools.set(lesson.id, sents);
+    }
+
+    const tagItems = [];
+    const usedTagKeys = new Set();
+    for (let i = 0; i < 4; i += 1) {
+      const availableLessons = loadedLessons.filter((l) =>
+        (tagPools.get(l.id) || []).some((s) => !usedTagKeys.has(`${l.id}|${s.sentence}`))
+      );
+      if (availableLessons.length === 0) break;
+      const chosenLesson = pickWeighted(availableLessons, (l) => weightForPos(l.id));
+      const chosenSent = (tagPools.get(chosenLesson.id) || []).find(
+        (s) => !usedTagKeys.has(`${chosenLesson.id}|${s.sentence}`)
+      );
+      if (!chosenSent) continue;
+      usedTagKeys.add(`${chosenLesson.id}|${chosenSent.sentence}`);
+      tagItems.push({
+        ...chosenSent,
+        prompt: chosenLesson.tag.prompt,
+        targetLabel: chosenLesson.tag.targetLabel,
+        fallbackHint: chosenLesson.tag.fallbackHint,
+        lesson: chosenLesson,
+      });
+    }
+
+    // 3. Build 1 Mini Sentence Dissection focused on completed/trouble POS (canonical order)
+    const completedSet = new Set(completedIds);
+    const focusIds = troubleList.map((t) => t.pos);
+    const miniPosPool = [...new Set([...focusIds, ...shuffle(completedIds)])].slice(0, 4);
+    const miniPosSet = new Set(miniPosPool);
+
+    const dissectCandidates = (keepData.sentences || []).map((s) => ({
+      ...s,
+      passes: (s.passes || [])
+        .filter((p) => completedSet.has(p.posId) && miniPosSet.has(p.posId) && p.targets?.length > 0)
+        .slice()
+        .sort((a, b) => (posOrder.get(a.posId) ?? 99) - (posOrder.get(b.posId) ?? 99)),
+    })).filter((s) => s.passes.length > 0);
+
+    const topFocus = focusIds[0];
+    const preferredDissect = topFocus
+      ? dissectCandidates.filter((s) => s.passes.some((p) => p.posId === topFocus))
+      : [];
+    const dissectSource = preferredDissect.length > 0 ? preferredDissect : dissectCandidates;
+    const miniDissectItems = dissectSource.length > 0 ? [shuffle(dissectSource)[0]] : [];
+
+    const totalChallenges = sortItems.length + tagItems.length + miniDissectItems.length;
+    let redeemedCount = 0;
+
+    const handleRedeem = ({ pos, firstTry }) => {
+      if (firstTry && redeemMistake(pos)) {
+        redeemedCount += 1;
+      }
+    };
+
+    const finishDaily = (sortRes, tagRes, dissectRes) => {
+      const totalSteps = sortRes.total + tagRes.total + (dissectRes ? dissectRes.totalPasses : 0);
+      const firstTrySteps =
+        sortRes.firstTryCorrect + tagRes.firstTryCorrect + (dissectRes ? dissectRes.firstTryPasses : 0);
+      const accuracy = totalSteps > 0 ? Math.round((firstTrySteps / totalSteps) * 100) : 100;
+
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      const prevDaily = profile.dailyDrill;
+      let nextStreak = prevDaily.streak || 0;
+      if (prevDaily.lastCompletedDate === today) {
+        nextStreak = Math.max(1, nextStreak);
+      } else if (prevDaily.lastCompletedDate === yesterday) {
+        nextStreak += 1;
+      } else {
+        nextStreak = 1;
+      }
+
+      profile.dailyDrill = {
+        lastCompletedDate: today,
+        streak: nextStreak,
+        totalCompleted: (prevDaily.totalCompleted || 0) + 1,
+        bestAccuracy: Math.max(prevDaily.bestAccuracy || 0, accuracy),
+      };
+      saveState(state);
+
+      renderVictory({
+        lesson: null,
+        isMixedReview: false,
+        isDailyDrill: true,
+        firstTryCorrect: firstTrySteps,
+        total: totalSteps,
+        accuracy,
+        redeemedCount,
+        dailyStreak: nextStreak,
+      });
+    };
+
+    const runMiniDissect = (sortRes, tagRes) => {
+      if (miniDissectItems.length === 0) {
+        finishDaily(sortRes, tagRes, null);
+        return;
+      }
+      clearActiveView();
+      activeCleanup = renderSentenceDissectionDrill(appRoot, {
+        items: miniDissectItems,
+        modeLabel: 'Daily Drill • Mini Dissection',
+        counterPrefix: 'Challenge',
+        counterOffset: sortItems.length + tagItems.length,
+        totalDisplay: totalChallenges,
+        lessonsById,
+        finishLabel: 'Finish Daily Drill →',
+        sound,
+        speech: SpeechHelper,
+        icons: ICONS,
+        onPassChange: (passLesson) => setHeaderRuleButton(true, passLesson),
+        onPeekRule: (passLesson) => openRuleModal(passLesson || loadedLessons[0]),
+        onMistake: recordMistake,
+        onPassResult: handleRedeem,
+        onBackToMap: renderMap,
+        onComplete: (dissectRes) => finishDaily(sortRes, tagRes, dissectRes),
+      });
+    };
+
+    const runDailyTag = (sortRes) => {
+      clearActiveView();
+      setHeaderRuleButton(true, tagItems[0]?.lesson || loadedLessons[0]);
+      activeCleanup = renderTagDrill(appRoot, {
+        items: tagItems,
+        modeLabel: 'Daily Drill • Sentence Tag',
+        isMixedReview: true,
+        counterPrefix: 'Challenge',
+        counterOffset: sortItems.length,
+        totalDisplay: totalChallenges,
+        finishLabel: miniDissectItems.length > 0 ? 'Continue to Mini Dissection →' : 'Finish Daily Drill →',
+        sound,
+        speech: SpeechHelper,
+        icons: ICONS,
+        onItemChange: (item) => {
+          if (item && item.lesson) setHeaderRuleButton(true, item.lesson);
+        },
+        onPeekRule: (targetLesson) => openRuleModal(targetLesson || loadedLessons[0]),
+        onMistake: recordMistake,
+        onItemResult: handleRedeem,
+        onBackToMap: renderMap,
+        onComplete: (tagRes) => runMiniDissect(sortRes, tagRes),
+      });
+    };
+
+    setHeaderRuleButton(true, sortItems[0]?.lesson || loadedLessons[0]);
+    activeCleanup = renderSortDrill(appRoot, {
+      lesson: sortItems[0]?.lesson || loadedLessons[0],
+      items: sortItems,
+      modeLabel: 'Daily Drill • Word Sort',
+      counterPrefix: 'Challenge',
+      counterOffset: 0,
+      totalDisplay: totalChallenges,
+      sound,
+      speech: SpeechHelper,
+      icons: ICONS,
+      onPeekRule: (targetLesson) => openRuleModal(targetLesson || loadedLessons[0]),
+      onMistake: recordMistake,
+      onItemResult: handleRedeem,
+      onBackToMap: renderMap,
+      onComplete: (sortRes) => runDailyTag(sortRes),
+    });
+  } catch (err) {
+    renderError("We couldn't start today's Daily Drill right now.", err);
+  }
 }
 
 async function startDragonsKeep() {
