@@ -787,6 +787,31 @@ button {
   border-left-color: var(--border-strong);
 }
 
+.checkpoint-card {
+  background: linear-gradient(135deg, #FFFDF6 0%, #EFE2C1 100%);
+  border: 2.5px solid var(--border-strong);
+  border-left: 8px solid var(--accent, var(--royal-blue));
+}
+
+.checkpoint-card.is-completed {
+  border-color: var(--gold);
+  border-left-color: var(--accent, var(--royal-blue));
+  background: linear-gradient(135deg, #FFFDF6 0%, #FBF0D3 100%);
+}
+
+.checkpoint-card.is-locked {
+  background: var(--bg-parchment-mid);
+  border-color: var(--border-strong);
+  border-left-color: var(--border-strong);
+}
+
+.rule-peek-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* ==================== Intro Scroll & Rule Card ==================== */
 .scroll-header {
   display: flex;

@@ -14,6 +14,7 @@ import {
 
 const STORAGE_KEY = 'grammar_quest_progress_v1';
 const REGISTRY_URL = 'data/lessons/index.json';
+const CHECKPOINTS_URL = 'data/lessons/checkpoints.json';
 const KEEP_CHALLENGES_URL = 'data/lessons/keep-challenges.json';
 const PASS_THRESHOLD = 80;
 const MAX_MISTAKE_LOG = 20;
@@ -204,6 +205,14 @@ const ICONS = {
     <path d="M33 8 C37 19 49 26 49 39 C49 49 41.5 56 32 56 C22.5 56 15 49 15 39 C15 31 20 25 23 21 C23 26 26 29 29 28 C28 21 30 14 33 8 Z" fill="#D97706" stroke="#2C1E14" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M33 24 C36 30 41 34 41 41 C41 46.5 37 50 32 50 C27 50 23 46.5 23 41 C23 36 27 32 30 29 C30.5 31.5 32 32.5 33 24 Z" fill="#FBF0D3" stroke="#B83B2A" stroke-width="1.5" stroke-linejoin="round"/>
   </svg>`,
+
+  gate: `<svg class="svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 54 V20 H18 V12 H26 V20 H38 V12 H46 V20 H54 V54 H40 V38 C40 32 36.5 28 32 28 C27.5 28 24 32 24 38 V54 Z" fill="#EFE2C1" stroke="#2C1E14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M24 54 V38 C24 32 27.5 28 32 28 C36.5 28 40 32 40 38 V54 Z" fill="#2B4C7E" stroke="#2C1E14" stroke-width="2.2"/>
+    <line x1="28" y1="31" x2="28" y2="54" stroke="#C88A2B" stroke-width="2"/>
+    <line x1="36" y1="31" x2="36" y2="54" stroke="#C88A2B" stroke-width="2"/>
+    <line x1="24" y1="42" x2="40" y2="42" stroke="#C88A2B" stroke-width="2"/>
+  </svg>`,
 };
 
 const ACCENT_PALETTE = {
@@ -389,6 +398,7 @@ function saveState(nextState) {
 // App runtime state
 const state = loadState();
 let lessonRegistry = [];
+let checkpointRegistry = [];
 const lessonCache = new Map();
 let activeCleanup = null;
 let activeRuleLesson = null;
@@ -611,15 +621,34 @@ async function openTroubleModal() {
 }
 
 // ==================== Unlock Logic ====================
+function getCheckpointAfter(realmId) {
+  return checkpointRegistry.find((cp) => cp.afterRealmId === realmId) || null;
+}
+
+function getCheckpointBefore(realmId) {
+  return checkpointRegistry.find((cp) => cp.gatesRealmId === realmId) || null;
+}
+
+function isCheckpointUnlocked(cp) {
+  if (!cp) return false;
+  const profile = getActiveProfile();
+  return Boolean(
+    profile.completedRealms[cp.afterRealmId] ||
+    profile.completedCheckpoints[cp.id]
+  );
+}
+
 function isRealmUnlocked(index) {
   if (index === 0) return true;
   const profile = getActiveProfile();
   const current = lessonRegistry[index];
   const prev = lessonRegistry[index - 1];
-  return Boolean(
-    (prev && profile.completedRealms[prev.id]) ||
-    (current && profile.completedRealms[current.id])
-  );
+  if (current && profile.completedRealms[current.id]) return true;
+  const gatingCp = current ? getCheckpointBefore(current.id) : null;
+  if (gatingCp) {
+    return Boolean(profile.completedCheckpoints[gatingCp.id]);
+  }
+  return Boolean(prev && profile.completedRealms[prev.id]);
 }
 
 function getUnlockedEntries() {
@@ -1028,9 +1057,59 @@ function renderMap() {
              <span>Locked</span>
            </button>`;
 
+      const cpAfter = getCheckpointAfter(entry.id);
+      const cpUnlocked = cpAfter ? isCheckpointUnlocked(cpAfter) : false;
+      const cpRecord = cpAfter ? profile.completedCheckpoints[cpAfter.id] : null;
+      const cpAttempt = cpAfter ? profile.checkpointAttempts[cpAfter.id] : null;
+      const cpCleared = Boolean(cpRecord);
+
+      let cpMarkup = '';
+      if (cpAfter) {
+        let cpStatusPill;
+        if (cpCleared) {
+          cpStatusPill = `<span class="pill pill-status-done">Gate Cleared • Best ${cpRecord.bestAccuracy}%</span>`;
+        } else if (cpUnlocked && cpAttempt && cpAttempt.attempts > 0) {
+          cpStatusPill = `<span class="pill pill-status-ready">Best: ${cpAttempt.bestAccuracy}% • Need ${PASS_THRESHOLD}%</span>`;
+        } else if (cpUnlocked) {
+          cpStatusPill = `<span class="pill pill-status-ready">Mandatory Gate • Need ${PASS_THRESHOLD}%</span>`;
+        } else {
+          cpStatusPill = `<span class="pill pill-status-locked">Locked</span>`;
+        }
+
+        const cpBtn = cpUnlocked
+          ? `<button type="button" class="btn ${cpCleared ? 'btn-gold' : 'btn-primary'} btn-lg" data-start-checkpoint="${escapeHtml(cpAfter.id)}">
+               ${cpCleared ? 'Replay Gate' : 'Challenge Gate →'}
+             </button>`
+          : `<button type="button" class="btn btn-parchment btn-lg" disabled>
+               <span class="btn-icon-slot" aria-hidden="true">${ICONS.lock}</span>
+               <span>Locked</span>
+             </button>`;
+
+        cpMarkup = `
+          <div class="path-connector ${cpUnlocked ? 'is-active' : ''}" aria-hidden="true"></div>
+          <article class="realm-card checkpoint-card ${cpCleared ? 'is-completed' : ''} ${cpUnlocked ? 'is-unlocked' : 'is-locked'}" data-accent="${escapeHtml(cpAfter.accent || 'gold')}">
+            <div class="realm-emblem" aria-hidden="true">
+              ${cpUnlocked ? ICONS.gate : ICONS.lock}
+              ${cpCleared ? `<span class="realm-check-badge">${ICONS.check}</span>` : ''}
+            </div>
+            <div class="realm-body">
+              <div class="realm-meta">
+                <span class="pill pill-lesson">${escapeHtml(cpAfter.kicker || 'Checkpoint')}</span>
+                ${cpStatusPill}
+              </div>
+              <h3 class="realm-name">${escapeHtml(cpAfter.title)}</h3>
+              <p class="realm-subtitle">${escapeHtml(cpAfter.subtitle)}</p>
+            </div>
+            <div class="realm-action">
+              ${cpBtn}
+            </div>
+          </article>
+        `;
+      }
+
       const connector =
         idx < lessonRegistry.length - 1
-          ? `<div class="path-connector ${completed ? 'is-active' : ''}" aria-hidden="true"></div>`
+          ? `<div class="path-connector ${(cpAfter ? cpCleared : completed) ? 'is-active' : ''}" aria-hidden="true"></div>`
           : '';
 
       return `
@@ -1053,6 +1132,7 @@ function renderMap() {
             ${actionBtn}
           </div>
         </article>
+        ${cpMarkup}
         ${connector}
       `;
     })
@@ -1264,6 +1344,13 @@ function renderMap() {
       } catch (err) {
         renderError(`We couldn't open ${entry.realmName}. Please try again.`, err);
       }
+    });
+  });
+
+  appRoot.querySelectorAll('[data-start-checkpoint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cp = checkpointRegistry.find((item) => item.id === btn.dataset.startCheckpoint);
+      if (cp) startCheckpoint(cp);
     });
   });
 
@@ -1490,8 +1577,10 @@ function handleRealmPass(lesson, firstTryCorrect, total, accuracy, viaQuickRevie
   saveState(state);
 
   const currentIdx = lessonRegistry.findIndex((e) => e.id === lesson.id);
+  const cpAfter = getCheckpointAfter(lesson.id);
   const nextEntry = currentIdx >= 0 && currentIdx + 1 < lessonRegistry.length ? lessonRegistry[currentIdx + 1] : null;
-  const newlyUnlockedRealm = !wasCompleted && nextEntry ? nextEntry : null;
+  const newlyUnlockedCheckpoint = !wasCompleted && cpAfter ? cpAfter : null;
+  const newlyUnlockedRealm = !wasCompleted && !cpAfter && nextEntry ? nextEntry : null;
   const newlyUnlockedBridge = !hadBridgeBefore && isMixedReviewUnlocked();
 
   renderVictory({
@@ -1501,6 +1590,7 @@ function handleRealmPass(lesson, firstTryCorrect, total, accuracy, viaQuickRevie
     total,
     accuracy,
     newlyUnlockedRealm,
+    newlyUnlockedCheckpoint,
     newlyUnlockedBridge,
     viaQuickReview,
   });
@@ -1809,6 +1899,8 @@ function renderVictory({
   lesson,
   isMixedReview,
   isDailyDrill = false,
+  isCheckpoint = false,
+  checkpoint = null,
   isKeepFinale = false,
   firstTryCorrect,
   total,
@@ -1816,6 +1908,7 @@ function renderVictory({
   redeemedCount = 0,
   dailyStreak = 0,
   newlyUnlockedRealm,
+  newlyUnlockedCheckpoint = null,
   newlyUnlockedBridge,
   viaQuickReview = false,
 }) {
@@ -1830,6 +1923,9 @@ function renderVictory({
     .join('');
 
   const unlockLines = [];
+  if (newlyUnlockedCheckpoint) {
+    unlockLines.push(`New Gate Open: ${newlyUnlockedCheckpoint.title}!`);
+  }
   if (newlyUnlockedRealm) {
     unlockLines.push(`New Realm Unlocked: ${newlyUnlockedRealm.realmName}!`);
   }
@@ -1848,28 +1944,32 @@ function renderVictory({
       ? `<div class="unlock-banner">${unlockLines.map(escapeHtml).join('<br>')}</div>`
       : '';
 
-  const title = isDailyDrill
-    ? 'Daily Drill Complete!'
-    : isKeepFinale
-      ? "Dragon's Keep Crown Earned!"
-      : isMixedReview
-        ? "Dragon's Bridge Crossed!"
-        : `${lesson.shieldName} Earned!`;
-  const subtitle = isDailyDrill
-    ? 'Great daily practice keeping your parts of speech sharp!'
-    : isKeepFinale
-      ? 'Incredible! You sorted, tagged, and dissected whole sentences across every single part of speech!'
-      : isMixedReview
-        ? 'Amazing job spotting different parts of speech across the realms!'
-        : viaQuickReview
-          ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
-          : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
+  const title = isCheckpoint
+    ? `${checkpoint.title} Cleared!`
+    : isDailyDrill
+      ? 'Daily Drill Complete!'
+      : isKeepFinale
+        ? "Dragon's Keep Crown Earned!"
+        : isMixedReview
+          ? "Dragon's Bridge Crossed!"
+          : `${lesson.shieldName} Earned!`;
+  const subtitle = isCheckpoint
+    ? 'Strong mastery across every part of speech—the road ahead is open!'
+    : isDailyDrill
+      ? 'Great daily practice keeping your parts of speech sharp!'
+      : isKeepFinale
+        ? 'Incredible! You sorted, tagged, and dissected whole sentences across every single part of speech!'
+        : isMixedReview
+          ? 'Amazing job spotting different parts of speech across the realms!'
+          : viaQuickReview
+            ? `Awesome Quick Review! You conquered ${lesson.realmName} and brought home your Quest Shield!`
+            : `You conquered ${lesson.realmName} and brought home your Quest Shield!`;
 
   appRoot.innerHTML = `
-    <div class="view-stack" data-accent="${escapeHtml(isDailyDrill || isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
+    <div class="view-stack" data-accent="${escapeHtml(isCheckpoint ? checkpoint.accent || 'gold' : isDailyDrill || isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
       <section class="scroll-card center-card">
-        <div class="victory-crest shield-pop" aria-hidden="true">${isDailyDrill ? ICONS.flame : isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
-        <div class="scroll-kicker">${isDailyDrill ? 'Daily Practice Complete' : isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
+        <div class="victory-crest shield-pop" aria-hidden="true">${isCheckpoint ? ICONS.gate : isDailyDrill ? ICONS.flame : isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
+        <div class="scroll-kicker">${isCheckpoint ? `${escapeHtml(checkpoint.kicker || 'Checkpoint')} Passed` : isDailyDrill ? 'Daily Practice Complete' : isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
         <h1 class="scroll-title">${escapeHtml(title)}</h1>
         <p class="rule-summary">${escapeHtml(subtitle)}</p>
 
@@ -1880,7 +1980,7 @@ function renderVictory({
         <div class="score-pill-row">
           <div class="score-stat">
             <div class="score-stat-num">${firstTryCorrect} / ${total}</div>
-            <div class="score-stat-label">${isDailyDrill || isKeepFinale ? 'First-Try Steps' : 'First-Try Answers'}</div>
+            <div class="score-stat-label">${isCheckpoint || isDailyDrill || isKeepFinale ? 'First-Try Targets' : 'First-Try Answers'}</div>
           </div>
           <div class="score-stat">
             <div class="score-stat-num">${accuracy}%</div>
@@ -1893,7 +1993,7 @@ function renderVictory({
         <div class="center-actions">
           <button type="button" class="btn btn-primary btn-lg" id="victory-map-btn">Return to Map</button>
           <button type="button" class="btn btn-gold btn-lg" id="victory-replay-btn">
-            ${isDailyDrill ? 'Drill Again' : isKeepFinale ? 'Play Keep Again' : isMixedReview ? 'Cross Again' : 'Play Again'}
+            ${isCheckpoint ? 'Replay Gate' : isDailyDrill ? 'Drill Again' : isKeepFinale ? 'Play Keep Again' : isMixedReview ? 'Cross Again' : 'Play Again'}
           </button>
         </div>
       </section>
@@ -1902,7 +2002,9 @@ function renderVictory({
 
   appRoot.querySelector('#victory-map-btn').addEventListener('click', renderMap);
   appRoot.querySelector('#victory-replay-btn').addEventListener('click', () => {
-    if (isDailyDrill) {
+    if (isCheckpoint) {
+      startCheckpoint(checkpoint);
+    } else if (isDailyDrill) {
       startDailyDrill();
     } else if (isKeepFinale) {
       startDragonsKeep();
@@ -1911,6 +2013,160 @@ function renderVictory({
     } else {
       renderIntroScroll(lesson);
     }
+  });
+}
+
+async function startCheckpoint(cp) {
+  clearActiveView();
+  closeRuleModal();
+
+  try {
+    const entriesToLoad = lessonRegistry.filter((e) => cp.covers.includes(e.id));
+    const loadedLessons = await Promise.all(entriesToLoad.map((e) => loadLesson(e)));
+    const lessonsById = {};
+    for (const lesson of loadedLessons) {
+      lessonsById[lesson.id] = lesson;
+    }
+
+    const posOrder = new Map(lessonRegistry.map((entry, idx) => [entry.id, idx]));
+    const items = (cp.sentences || []).map((s) => ({
+      ...s,
+      passes: (s.passes || [])
+        .filter((p) => Array.isArray(p.targets) && p.targets.length > 0)
+        .slice()
+        .sort((a, b) => (posOrder.get(a.posId) ?? 99) - (posOrder.get(b.posId) ?? 99)),
+    }));
+
+    setHeaderRuleButton(true, lessonsById[items[0]?.passes?.[0]?.posId] || loadedLessons[0]);
+
+    activeCleanup = renderSentenceDissectionDrill(appRoot, {
+      items,
+      modeLabel: `${cp.kicker || 'Checkpoint'} • ${cp.title}`,
+      counterPrefix: 'Sentence',
+      counterOffset: 0,
+      totalDisplay: items.length,
+      lessonsById,
+      finishLabel: 'Check Gate Score →',
+      sound,
+      speech: SpeechHelper,
+      icons: ICONS,
+      onPassChange: (passLesson) => setHeaderRuleButton(true, passLesson),
+      onPeekRule: (passLesson) => openRuleModal(passLesson || loadedLessons[0]),
+      onMistake: recordMistake,
+      onBackToMap: renderMap,
+      onComplete: (res) => {
+        const profile = getActiveProfile();
+        const total = res.totalTargets;
+        const firstTry = res.firstTryTargets;
+        const accuracy = total > 0 ? Math.round((firstTry / total) * 100) : 100;
+
+        const prevAttempt = profile.checkpointAttempts[cp.id] || { bestAccuracy: 0, attempts: 0 };
+        profile.checkpointAttempts[cp.id] = {
+          bestAccuracy: Math.max(prevAttempt.bestAccuracy, accuracy),
+          attempts: prevAttempt.attempts + 1,
+        };
+
+        if (accuracy >= PASS_THRESHOLD) {
+          const wasCleared = Boolean(profile.completedCheckpoints[cp.id]);
+          const prevPassed = profile.completedCheckpoints[cp.id] || { bestAccuracy: 0, completedCount: 0 };
+          profile.completedCheckpoints[cp.id] = {
+            bestAccuracy: Math.max(prevPassed.bestAccuracy, accuracy),
+            completedCount: prevPassed.completedCount + 1,
+            completedAt: new Date().toISOString(),
+          };
+          saveState(state);
+
+          const unlockedRealm = !wasCleared
+            ? lessonRegistry.find((e) => e.id === cp.gatesRealmId) || null
+            : null;
+          renderVictory({
+            lesson: null,
+            isMixedReview: false,
+            isCheckpoint: true,
+            checkpoint: cp,
+            firstTryCorrect: firstTry,
+            total,
+            accuracy,
+            newlyUnlockedRealm: unlockedRealm,
+          });
+        } else {
+          saveState(state);
+          renderCheckpointRetry(cp, res, accuracy, lessonsById);
+        }
+      },
+    });
+  } catch (err) {
+    renderError(`We couldn't load ${cp.title} right now.`, err);
+  }
+}
+
+function renderCheckpointRetry(cp, res, accuracy, lessonsById) {
+  clearActiveView();
+  closeRuleModal();
+  setHeaderRuleButton(false, null);
+
+  const missedEntries = Object.entries(res.missedPosCounts || {})
+    .sort((a, b) => b[1] - a[1]);
+  const rulePeekButtons = missedEntries
+    .map(([posId, count]) => {
+      const lesson = lessonsById[posId];
+      if (!lesson) return '';
+      return `<button type="button" class="btn btn-parchment" data-cp-rule="${escapeHtml(posId)}">
+                <span class="btn-icon-slot" aria-hidden="true">${ICONS.scroll}</span>
+                <span>${escapeHtml(lesson.title.replace(/^The\s+/i, ''))} (${count})</span>
+              </button>`;
+    })
+    .join('');
+
+  const rulePeekSection = rulePeekButtons
+    ? `<div class="examples-block" style="margin-top: 10px;">
+         <p class="examples-label">Review Missed Rule Cards</p>
+         <div class="rule-peek-row">${rulePeekButtons}</div>
+       </div>`
+    : '';
+
+  appRoot.innerHTML = `
+    <div class="view-stack" data-accent="${escapeHtml(cp.accent || 'royal-blue')}">
+      <section class="scroll-card center-card">
+        <div class="victory-crest" aria-hidden="true">${ICONS.gate}</div>
+        <div class="scroll-kicker">${escapeHtml(cp.kicker || 'Checkpoint')} • Mandatory Gate</div>
+        <h1 class="scroll-title">Gate Remains Closed — Try Again!</h1>
+
+        <div class="score-pill-row">
+          <div class="score-stat">
+            <div class="score-stat-num">${res.firstTryTargets} / ${res.totalTargets}</div>
+            <div class="score-stat-label">First-Try Targets</div>
+          </div>
+          <div class="score-stat">
+            <div class="score-stat-num">${accuracy}%</div>
+            <div class="score-stat-label">Need: ${PASS_THRESHOLD}%</div>
+          </div>
+        </div>
+
+        <div class="goal-banner">
+          Checkpoint gates require <strong>${PASS_THRESHOLD}% on the full set</strong> to unlock the next realms. Study the Rule Cards below and retry the full gate when you're ready!
+        </div>
+
+        ${rulePeekSection}
+
+        <div class="center-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="cp-retry-btn">Retry Full Checkpoint →</button>
+          <button type="button" class="btn btn-subtle" id="cp-map-btn">
+            <span class="btn-icon-slot" aria-hidden="true">${ICONS.back}</span>
+            <span>Return to Map</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  `;
+
+  appRoot.querySelector('#cp-retry-btn').addEventListener('click', () => startCheckpoint(cp));
+  appRoot.querySelector('#cp-map-btn').addEventListener('click', renderMap);
+  appRoot.querySelectorAll('[data-cp-rule]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lesson = lessonsById[btn.dataset.cpRule];
+      if (lesson) openRuleModal(lesson);
+    });
   });
 }
 
@@ -2031,7 +2287,11 @@ async function startDailyDrill() {
     const miniPosPool = [...new Set([...focusIds, ...shuffle(completedIds)])].slice(0, 4);
     const miniPosSet = new Set(miniPosPool);
 
-    const dissectCandidates = (keepData.sentences || []).map((s) => ({
+    const allDissectPool = [
+      ...(keepData.sentences || []),
+      ...checkpointRegistry.flatMap((cp) => cp.sentences || []),
+    ];
+    const dissectCandidates = allDissectPool.map((s) => ({
       ...s,
       passes: (s.passes || [])
         .filter((p) => completedSet.has(p.posId) && miniPosSet.has(p.posId) && p.targets?.length > 0)
@@ -2437,12 +2697,19 @@ async function init() {
   syncSoundButton();
   syncProfileButton();
   try {
-    const response = await fetch(REGISTRY_URL);
+    const [response, cpResponse] = await Promise.all([
+      fetch(REGISTRY_URL),
+      fetch(CHECKPOINTS_URL),
+    ]);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} loading ${REGISTRY_URL}`);
     }
     const registry = await response.json();
     lessonRegistry = Array.isArray(registry.lessons) ? registry.lessons : [];
+    if (cpResponse.ok) {
+      const cpData = await cpResponse.json();
+      checkpointRegistry = Array.isArray(cpData.checkpoints) ? cpData.checkpoints : [];
+    }
     renderMap();
   } catch (err) {
     renderError(

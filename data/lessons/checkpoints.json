@@ -1,0 +1,254 @@
+{
+  "checkpoints": [
+    {
+      "id": "cp_1",
+      "afterRealmId": "adjective",
+      "gatesRealmId": "verb",
+      "covers": ["noun", "adjective"],
+      "accent": "royal-blue",
+      "title": "Watchtower Gate",
+      "kicker": "Checkpoint 1",
+      "subtitle": "Review Nouns & Adjectives before entering the River of Verbs",
+      "sentences": [
+        {
+          "sentence": "Brave knights guarded the tall stone castle.",
+          "words": ["Brave", "knights", "guarded", "the", "tall", "stone", "castle."],
+          "wordHints": {
+            "0": "'Brave' tells what kind of knights—it's an adjective!",
+            "1": "'Knights' names people—it's a noun!",
+            "2": "'Guarded' tells what the knights did (a verb).",
+            "3": "'The' is a little helper word before the noun phrase.",
+            "4": "'Tall' describes the castle—it's an adjective!",
+            "5": "'Stone' tells what kind of castle—it's an adjective here!",
+            "6": "'Castle' names a building/place—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [1, 6], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [0, 4, 5], "prompt": "Tap every ADJECTIVE in the sentence." }
+          ]
+        },
+        {
+          "sentence": "Three gray kittens drank warm milk in the barn.",
+          "words": ["Three", "gray", "kittens", "drank", "warm", "milk", "in", "the", "barn."],
+          "wordHints": {
+            "0": "'Three' tells how many kittens—it's an adjective!",
+            "1": "'Gray' tells what color the kittens are—it's an adjective!",
+            "2": "'Kittens' names animals—it's a noun!",
+            "3": "'Drank' tells what they did (a verb).",
+            "4": "'Warm' describes the milk—it's an adjective!",
+            "5": "'Milk' names a thing to drink—it's a noun!",
+            "6": "'In' is a preposition showing where.",
+            "7": "'The' is a little helper word before 'barn.'",
+            "8": "'Barn' names a place—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [2, 5, 8], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [0, 1, 4], "prompt": "Tap every ADJECTIVE in the sentence." }
+          ]
+        },
+        {
+          "sentence": "Ripe apples tasted sweet under the green tree.",
+          "words": ["Ripe", "apples", "tasted", "sweet", "under", "the", "green", "tree."],
+          "wordHints": {
+            "0": "'Ripe' describes the apples—it's an adjective!",
+            "1": "'Apples' names fruits—it's a noun!",
+            "2": "'Tasted' is a linking verb connecting 'apples' to 'sweet.'",
+            "3": "'Sweet' describes how the apples tasted—it's an adjective!",
+            "4": "'Under' is a preposition showing where.",
+            "5": "'The' is a little helper word before 'green tree.'",
+            "6": "'Green' describes the tree—it's an adjective!",
+            "7": "'Tree' names a thing/plant—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [1, 7], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [0, 3, 6], "prompt": "Tap every ADJECTIVE in the sentence." }
+          ]
+        },
+        {
+          "sentence": "Bright lanterns lit the quiet hall at night.",
+          "words": ["Bright", "lanterns", "lit", "the", "quiet", "hall", "at", "night."],
+          "wordHints": {
+            "0": "'Bright' describes the lanterns—it's an adjective!",
+            "1": "'Lanterns' names things—it's a noun!",
+            "2": "'Lit' tells what they did (a verb).",
+            "3": "'The' is a little helper word before 'quiet hall.'",
+            "4": "'Quiet' describes the hall—it's an adjective!",
+            "5": "'Hall' names a place—it's a noun!",
+            "6": "'At' is a preposition showing when.",
+            "7": "'Night' names a time of day—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [1, 5, 7], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [0, 4], "prompt": "Tap every ADJECTIVE in the sentence." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cp_2",
+      "afterRealmId": "pronoun",
+      "gatesRealmId": "adverb",
+      "covers": ["noun", "adjective", "verb", "pronoun"],
+      "accent": "teal",
+      "title": "River Crossing",
+      "kicker": "Checkpoint 2",
+      "subtitle": "Review Nouns, Adjectives, Verbs & Pronouns before Windy Peaks",
+      "sentences": [
+        {
+          "sentence": "She fed three hungry puppies and gave them fresh water.",
+          "words": ["She", "fed", "three", "hungry", "puppies", "and", "gave", "them", "fresh", "water."],
+          "wordHints": {
+            "0": "'She' stands in for a girl's name—it's a pronoun!",
+            "1": "'Fed' tells what she did—it's a verb!",
+            "2": "'Three' tells how many puppies—it's an adjective!",
+            "3": "'Hungry' describes the puppies—it's an adjective!",
+            "4": "'Puppies' names animals—it's a noun!",
+            "5": "'And' is a joining word (a conjunction).",
+            "6": "'Gave' tells what she did—it's a verb!",
+            "7": "'Them' stands in for the puppies—it's a pronoun!",
+            "8": "'Fresh' describes the water—it's an adjective!",
+            "9": "'Water' names a thing—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [4, 9], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [2, 3, 8], "prompt": "Tap every ADJECTIVE in the sentence." },
+            { "posId": "verb", "label": "Verb", "targets": [1, 6], "prompt": "Tap every VERB in the sentence." },
+            { "posId": "pronoun", "label": "Pronoun", "targets": [0, 7], "prompt": "Tap every PRONOUN in the sentence." }
+          ]
+        },
+        {
+          "sentence": "He found a shiny coin and handed it to us.",
+          "words": ["He", "found", "a", "shiny", "coin", "and", "handed", "it", "to", "us."],
+          "wordHints": {
+            "0": "'He' stands in for a boy's name—it's a pronoun!",
+            "1": "'Found' tells what he did—it's a verb!",
+            "2": "'A' is a little helper word before 'shiny coin.'",
+            "3": "'Shiny' describes the coin—it's an adjective!",
+            "4": "'Coin' names a thing—it's a noun!",
+            "5": "'And' is a joining word (a conjunction).",
+            "6": "'Handed' tells what he did—it's a verb!",
+            "7": "'It' stands in for the coin—it's a pronoun!",
+            "8": "'To' is a preposition showing direction.",
+            "9": "'Us' stands in for people—it's a pronoun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [4], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [3], "prompt": "Tap every ADJECTIVE in the sentence." },
+            { "posId": "verb", "label": "Verb", "targets": [1, 6], "prompt": "Tap every VERB in the sentence." },
+            { "posId": "pronoun", "label": "Pronoun", "targets": [0, 7, 9], "prompt": "Tap every PRONOUN in the sentence." }
+          ]
+        },
+        {
+          "sentence": "We met the kind baker, and she baked warm bread for him.",
+          "words": ["We", "met", "the", "kind", "baker,", "and", "she", "baked", "warm", "bread", "for", "him."],
+          "wordHints": {
+            "0": "'We' stands in for a group—it's a pronoun!",
+            "1": "'Met' tells what we did—it's a verb!",
+            "2": "'The' is a little helper word before 'kind baker.'",
+            "3": "'Kind' describes the baker—it's an adjective!",
+            "4": "'Baker' names a person—it's a noun!",
+            "5": "'And' is a joining word (a conjunction).",
+            "6": "'She' stands in for the baker—it's a pronoun!",
+            "7": "'Baked' tells what she did—it's a verb!",
+            "8": "'Warm' describes the bread—it's an adjective!",
+            "9": "'Bread' names a thing—it's a noun!",
+            "10": "'For' is a preposition showing who it was for.",
+            "11": "'Him' stands in for a person's name—it's a pronoun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [4, 9], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [3, 8], "prompt": "Tap every ADJECTIVE in the sentence." },
+            { "posId": "verb", "label": "Verb", "targets": [1, 7], "prompt": "Tap every VERB in the sentence." },
+            { "posId": "pronoun", "label": "Pronoun", "targets": [0, 6, 11], "prompt": "Tap every PRONOUN in the sentence." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cp_3",
+      "afterRealmId": "preposition",
+      "gatesRealmId": "conjunction",
+      "covers": ["noun", "adjective", "verb", "pronoun", "adverb", "preposition"],
+      "accent": "ochre",
+      "title": "Mountain Pass",
+      "kicker": "Checkpoint 3",
+      "subtitle": "Review all six realms before entering the Twin Towers",
+      "sentences": [
+        {
+          "sentence": "Quietly she led the brave puppy across the muddy bridge.",
+          "words": ["Quietly", "she", "led", "the", "brave", "puppy", "across", "the", "muddy", "bridge."],
+          "wordHints": {
+            "0": "'Quietly' tells how she led—it's an adverb!",
+            "1": "'She' stands in for a name—it's a pronoun!",
+            "2": "'Led' tells what she did—it's a verb!",
+            "3": "'The' is a little helper word before 'brave puppy.'",
+            "4": "'Brave' describes the puppy—it's an adjective!",
+            "5": "'Puppy' names an animal—it's a noun!",
+            "6": "'Across' links to 'the muddy bridge'—it's a preposition!",
+            "7": "'The' is a little helper word before 'muddy bridge.'",
+            "8": "'Muddy' describes the bridge—it's an adjective!",
+            "9": "'Bridge' names a thing/place—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [5, 9], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [4, 8], "prompt": "Tap every ADJECTIVE in the sentence." },
+            { "posId": "verb", "label": "Verb", "targets": [2], "prompt": "Tap every VERB in the sentence." },
+            { "posId": "pronoun", "label": "Pronoun", "targets": [1], "prompt": "Tap every PRONOUN in the sentence." },
+            { "posId": "adverb", "label": "Adverb", "targets": [0], "prompt": "Tap every ADVERB in the sentence." },
+            { "posId": "preposition", "label": "Preposition", "targets": [6], "prompt": "Tap every PREPOSITION in the sentence." }
+          ]
+        },
+        {
+          "sentence": "They walked slowly under tall trees toward the old tower.",
+          "words": ["They", "walked", "slowly", "under", "tall", "trees", "toward", "the", "old", "tower."],
+          "wordHints": {
+            "0": "'They' stands in for names—it's a pronoun!",
+            "1": "'Walked' tells what they did—it's a verb!",
+            "2": "'Slowly' tells how they walked—it's an adverb!",
+            "3": "'Under' links to 'tall trees'—it's a preposition!",
+            "4": "'Tall' describes the trees—it's an adjective!",
+            "5": "'Trees' names things—it's a noun!",
+            "6": "'Toward' links to 'the old tower'—it's a preposition!",
+            "7": "'The' is a little helper word before 'old tower.'",
+            "8": "'Old' describes the tower—it's an adjective!",
+            "9": "'Tower' names a building/place—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [5, 9], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [4, 8], "prompt": "Tap every ADJECTIVE in the sentence." },
+            { "posId": "verb", "label": "Verb", "targets": [1], "prompt": "Tap every VERB in the sentence." },
+            { "posId": "pronoun", "label": "Pronoun", "targets": [0], "prompt": "Tap every PRONOUN in the sentence." },
+            { "posId": "adverb", "label": "Adverb", "targets": [2], "prompt": "Tap every ADVERB in the sentence." },
+            { "posId": "preposition", "label": "Preposition", "targets": [3, 6], "prompt": "Tap every PREPOSITION in the sentence." }
+          ]
+        },
+        {
+          "sentence": "Soon he carried the bright lantern beside us into the dark cave.",
+          "words": ["Soon", "he", "carried", "the", "bright", "lantern", "beside", "us", "into", "the", "dark", "cave."],
+          "wordHints": {
+            "0": "'Soon' tells when he carried it—it's an adverb!",
+            "1": "'He' stands in for a boy's name—it's a pronoun!",
+            "2": "'Carried' tells what he did—it's a verb!",
+            "3": "'The' is a little helper word before 'bright lantern.'",
+            "4": "'Bright' describes the lantern—it's an adjective!",
+            "5": "'Lantern' names a thing—it's a noun!",
+            "6": "'Beside' links to 'us'—it's a preposition!",
+            "7": "'Us' stands in for people—it's a pronoun!",
+            "8": "'Into' links to 'the dark cave'—it's a preposition!",
+            "9": "'The' is a little helper word before 'dark cave.'",
+            "10": "'Dark' describes the cave—it's an adjective!",
+            "11": "'Cave' names a place—it's a noun!"
+          },
+          "passes": [
+            { "posId": "noun", "label": "Noun", "targets": [5, 11], "prompt": "Tap every NOUN in the sentence." },
+            { "posId": "adjective", "label": "Adjective", "targets": [4, 10], "prompt": "Tap every ADJECTIVE in the sentence." },
+            { "posId": "verb", "label": "Verb", "targets": [2], "prompt": "Tap every VERB in the sentence." },
+            { "posId": "pronoun", "label": "Pronoun", "targets": [1, 7], "prompt": "Tap every PRONOUN in the sentence." },
+            { "posId": "adverb", "label": "Adverb", "targets": [0], "prompt": "Tap every ADVERB in the sentence." },
+            { "posId": "preposition", "label": "Preposition", "targets": [6, 8], "prompt": "Tap every PREPOSITION in the sentence." }
+          ]
+        }
+      ]
+    }
+  ]
+}
