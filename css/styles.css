@@ -1507,6 +1507,93 @@ button {
   box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.28);
 }
 
+/* ==================== Trouble Spots Modal ==================== */
+.trouble-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trouble-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-warm);
+}
+
+.trouble-row-emblem {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trouble-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trouble-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.trouble-row-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.trouble-count-pill {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.trouble-count-pill.has-misses {
+  background: var(--ember-soft);
+  border: 1px solid #D79C93;
+  color: var(--ember-dark);
+}
+
+.trouble-count-pill.is-clear {
+  background: var(--forest-green-soft);
+  border: 1px solid #96C9A3;
+  color: var(--forest-green-dark);
+}
+
+.trouble-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-parchment-deep);
+  overflow: hidden;
+}
+
+.trouble-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent, var(--ember));
+  transition: width 0.25s ease;
+}
+
+.trouble-rule-btn {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+}
+
 /* ==================== Footer ==================== */
 .quest-footer {
   border-top: 1.5px solid var(--border-warm);

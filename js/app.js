@@ -16,6 +16,7 @@ const STORAGE_KEY = 'grammar_quest_progress_v1';
 const REGISTRY_URL = 'data/lessons/index.json';
 const KEEP_CHALLENGES_URL = 'data/lessons/keep-challenges.json';
 const PASS_THRESHOLD = 80;
+const MAX_MISTAKE_LOG = 20;
 const QUICK_REVIEW_SORT_COUNT = 3;
 const QUICK_REVIEW_TAG_COUNT = 2;
 const QUICK_REVIEW_MAX_MISTAKES = 1;
@@ -247,7 +248,30 @@ function renderRealmShield(entry, { earned = true } = {}) {
 const PROFILE_AVATARS = ['dragon', 'shield', 'sword', 'lantern', 'gem', 'crown'];
 const PRESET_NAMES = ['Brave Knight', 'Dragon Rider', 'Star Explorer', 'Wise Owl'];
 
-function createProfile({ id, name = 'Explorer', avatar = 'dragon', completedRealms = {}, realmAttempts = {}, mixedReview, keepChallenge } = {}) {
+function createProfile({
+  id,
+  name = 'Explorer',
+  avatar = 'dragon',
+  completedRealms = {},
+  realmAttempts = {},
+  completedCheckpoints = {},
+  checkpointAttempts = {},
+  mistakeLog = [],
+  dailyDrill,
+  mixedReview,
+  keepChallenge,
+} = {}) {
+  const safeMistakes = Array.isArray(mistakeLog)
+    ? mistakeLog
+        .filter((m) => m && typeof m.pos === 'string' && m.pos.trim())
+        .map((m) => ({
+          pos: String(m.pos),
+          mode: String(m.mode || 'sort'),
+          itemKey: String(m.itemKey || ''),
+        }))
+        .slice(-MAX_MISTAKE_LOG)
+    : [];
+
   return {
     id: id || `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
     name: String(name || 'Explorer').trim().slice(0, 20) || 'Explorer',
@@ -255,6 +279,21 @@ function createProfile({ id, name = 'Explorer', avatar = 'dragon', completedReal
     createdAt: new Date().toISOString(),
     completedRealms: completedRealms && typeof completedRealms === 'object' ? completedRealms : {},
     realmAttempts: realmAttempts && typeof realmAttempts === 'object' ? realmAttempts : {},
+    completedCheckpoints:
+      completedCheckpoints && typeof completedCheckpoints === 'object' ? completedCheckpoints : {},
+    checkpointAttempts:
+      checkpointAttempts && typeof checkpointAttempts === 'object' ? checkpointAttempts : {},
+    mistakeLog: safeMistakes,
+    dailyDrill:
+      dailyDrill && typeof dailyDrill === 'object'
+        ? {
+            lastCompletedDate:
+              typeof dailyDrill.lastCompletedDate === 'string' ? dailyDrill.lastCompletedDate : null,
+            streak: Number(dailyDrill.streak) || 0,
+            totalCompleted: Number(dailyDrill.totalCompleted) || 0,
+            bestAccuracy: Number(dailyDrill.bestAccuracy) || 0,
+          }
+        : { lastCompletedDate: null, streak: 0, totalCompleted: 0, bestAccuracy: 0 },
     mixedReview:
       mixedReview && typeof mixedReview === 'object'
         ? {
@@ -350,12 +389,14 @@ let activeCleanup = null;
 let activeRuleLesson = null;
 let lastFocusedBeforeModal = null;
 let lastFocusedBeforeProfileModal = null;
+let lastFocusedBeforeTroubleModal = null;
 let resetConfirmTimer = null;
 
 // DOM references
 const appRoot = document.getElementById('app-root');
 const ruleModalRoot = document.getElementById('rule-modal-root');
 const profileModalRoot = document.getElementById('profile-modal-root');
+const troubleModalRoot = document.getElementById('trouble-modal-root');
 const homeBtn = document.getElementById('home-btn');
 const profileBtn = document.getElementById('profile-btn');
 const profileBtnIcon = document.getElementById('profile-btn-icon');
@@ -412,6 +453,136 @@ function clearActiveView() {
 function buildRuleSpeechText(lesson) {
   const examples = lesson.ruleCard.examples.join(', ');
   return `${lesson.title}, ${lesson.subtitle}. ${lesson.ruleCard.summary} The Ask Test: ${lesson.ruleCard.askTest} Examples: ${examples}.`;
+}
+
+function recordMistake({ pos, mode = 'sort', itemKey = '' } = {}) {
+  if (!pos) return;
+  const known = lessonRegistry.length === 0 || lessonRegistry.some((e) => e.id === pos);
+  if (!known) return;
+  const profile = getActiveProfile();
+  profile.mistakeLog.push({
+    pos: String(pos),
+    mode: String(mode || 'sort'),
+    itemKey: String(itemKey || ''),
+  });
+  if (profile.mistakeLog.length > MAX_MISTAKE_LOG) {
+    profile.mistakeLog = profile.mistakeLog.slice(-MAX_MISTAKE_LOG);
+  }
+  saveState(state);
+}
+
+function redeemMistake(pos) {
+  if (!pos) return false;
+  const profile = getActiveProfile();
+  const idx = profile.mistakeLog.findIndex((m) => m.pos === pos);
+  if (idx === -1) return false;
+  profile.mistakeLog.splice(idx, 1);
+  saveState(state);
+  return true;
+}
+
+function getTroubleCounts(profile, allowedPosIds = null) {
+  const allowed = allowedPosIds ? new Set(allowedPosIds) : null;
+  const counts = new Map();
+  for (const entry of profile.mistakeLog || []) {
+    if (allowed && !allowed.has(entry.pos)) continue;
+    counts.set(entry.pos, (counts.get(entry.pos) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([pos, count]) => ({ pos, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+function closeTroubleModal() {
+  if (troubleModalRoot.classList.contains('hidden')) return;
+  troubleModalRoot.classList.add('hidden');
+  troubleModalRoot.innerHTML = '';
+  if (lastFocusedBeforeTroubleModal && typeof lastFocusedBeforeTroubleModal.focus === 'function') {
+    lastFocusedBeforeTroubleModal.focus({ preventScroll: true });
+  }
+}
+
+async function openTroubleModal() {
+  closeRuleModal();
+  closeProfileModal();
+  lastFocusedBeforeTroubleModal = document.activeElement;
+
+  const profile = getActiveProfile();
+  const totalLogged = profile.mistakeLog.length;
+  const countMap = new Map();
+  for (const m of profile.mistakeLog) {
+    countMap.set(m.pos, (countMap.get(m.pos) || 0) + 1);
+  }
+  const maxCount = Math.max(1, ...countMap.values());
+
+  const rows = lessonRegistry
+    .filter((entry, idx) => isRealmUnlocked(idx) || countMap.has(entry.id))
+    .map((entry) => {
+      const count = countMap.get(entry.id) || 0;
+      const pct = count > 0 ? Math.max(12, Math.round((count / maxCount) * 100)) : 0;
+      return `
+        <div class="trouble-row" data-accent="${escapeHtml(entry.accent || 'royal-blue')}">
+          <div class="trouble-row-emblem" aria-hidden="true">${renderRealmShield(entry, { earned: Boolean(profile.completedRealms[entry.id]) })}</div>
+          <div class="trouble-row-main">
+            <div class="trouble-row-top">
+              <span class="trouble-row-name">${escapeHtml(entry.title.replace(/^The\s+/i, ''))}</span>
+              <span class="trouble-count-pill ${count > 0 ? 'has-misses' : 'is-clear'}">${count > 0 ? `${count} recent ${count === 1 ? 'miss' : 'misses'}` : 'Clear ✓'}</span>
+            </div>
+            <div class="trouble-bar-track" aria-hidden="true">
+              <div class="trouble-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-parchment trouble-rule-btn" data-trouble-rule="${escapeHtml(entry.id)}">
+            Rule
+          </button>
+        </div>
+      `;
+    })
+    .join('');
+
+  troubleModalRoot.innerHTML = `
+    <div class="scroll-card modal-panel" data-accent="gold">
+      <div class="scroll-header">
+        <div class="scroll-badge-row">
+          <div class="scroll-icon-box" aria-hidden="true">${ICONS.scroll}</div>
+          <div>
+            <div class="scroll-kicker">${escapeHtml(profile.name)} • Rolling Memory (${totalLogged} / ${MAX_MISTAKE_LOG})</div>
+            <h2 class="scroll-title" id="trouble-modal-title">Trouble Spots</h2>
+          </div>
+        </div>
+      </div>
+
+      <p class="neutral-tip" style="text-align: left; margin-bottom: 14px;">
+        Grammar Quest remembers your last <strong>${MAX_MISTAKE_LOG}</strong> tricky misses. Getting a part of speech right on the first try in the <strong>Daily Drill</strong> clears its oldest miss!
+      </p>
+
+      <div class="trouble-list" role="list">
+        ${rows}
+      </div>
+
+      <div class="scroll-actions" style="margin-top: 20px;">
+        <span></span>
+        <button type="button" class="btn btn-primary btn-lg" id="trouble-close-btn">Done</button>
+      </div>
+    </div>
+  `;
+
+  troubleModalRoot.classList.remove('hidden');
+  troubleModalRoot.querySelector('#trouble-close-btn').addEventListener('click', closeTroubleModal);
+  troubleModalRoot.querySelectorAll('[data-trouble-rule]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const entry = lessonRegistry.find((item) => item.id === btn.dataset.troubleRule);
+      if (!entry) return;
+      try {
+        const lesson = await loadLesson(entry);
+        closeTroubleModal();
+        openRuleModal(lesson);
+      } catch (err) {
+        console.error('Could not open rule card', err);
+      }
+    });
+  });
+  troubleModalRoot.querySelector('#trouble-close-btn').focus();
 }
 
 // ==================== Unlock Logic ====================
@@ -1098,6 +1269,7 @@ function startLessonQuest(lesson) {
     speech: SpeechHelper,
     icons: ICONS,
     onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+    onMistake: recordMistake,
     onBackToMap: renderMap,
     onComplete: (sortResult) => {
       renderStageTransition(lesson, sortResult, () => startTagStage(lesson, sortResult));
@@ -1162,6 +1334,7 @@ function startTagStage(lesson, sortResult) {
     speech: SpeechHelper,
     icons: ICONS,
     onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+    onMistake: recordMistake,
     onBackToMap: renderMap,
     onComplete: (tagResult) => {
       const total = sortResult.total + tagResult.totalTargets;
@@ -1319,6 +1492,7 @@ function startQuickReview(lesson, missedSort = [], missedTag = []) {
       speech: SpeechHelper,
       icons: ICONS,
       onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+      onMistake: recordMistake,
       onBackToMap: renderMap,
       onComplete: (tagRes) =>
         finishReview({ total: 0, firstTryCorrect: 0, mistakes: 0, missedItems: [] }, tagRes),
@@ -1339,6 +1513,7 @@ function startQuickReview(lesson, missedSort = [], missedTag = []) {
     speech: SpeechHelper,
     icons: ICONS,
     onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+    onMistake: recordMistake,
     onBackToMap: renderMap,
     onComplete: (sortRes) => {
       if (tagItems.length === 0) {
@@ -1359,6 +1534,7 @@ function startQuickReview(lesson, missedSort = [], missedTag = []) {
         speech: SpeechHelper,
         icons: ICONS,
         onPeekRule: (targetLesson) => openRuleModal(targetLesson || lesson),
+        onMistake: recordMistake,
         onBackToMap: renderMap,
         onComplete: (tagRes) => finishReview(sortRes, tagRes),
       });
@@ -1496,6 +1672,7 @@ async function startMixedReview() {
         if (targetLesson) setHeaderRuleButton(true, targetLesson);
         openRuleModal(targetLesson || loadedLessons[0]);
       },
+      onMistake: recordMistake,
       onBackToMap: renderMap,
       onComplete: (tagResult) => {
         const profile = getActiveProfile();
@@ -1727,6 +1904,7 @@ async function startDragonsKeep() {
         icons: ICONS,
         onPassChange: (passLesson) => setHeaderRuleButton(true, passLesson),
         onPeekRule: (passLesson) => openRuleModal(passLesson || loadedLessons[0]),
+        onMistake: recordMistake,
         onBackToMap: renderMap,
         onComplete: (dissectRes) => finishKeep(sortRes, tagRes, dissectRes),
       });
@@ -1750,6 +1928,7 @@ async function startDragonsKeep() {
           if (item && item.lesson) setHeaderRuleButton(true, item.lesson);
         },
         onPeekRule: (targetLesson) => openRuleModal(targetLesson || loadedLessons[0]),
+        onMistake: recordMistake,
         onBackToMap: renderMap,
         onComplete: (tagRes) => runDissection(sortRes, tagRes),
       });
@@ -1767,6 +1946,7 @@ async function startDragonsKeep() {
       speech: SpeechHelper,
       icons: ICONS,
       onPeekRule: (targetLesson) => openRuleModal(targetLesson || loadedLessons[0]),
+      onMistake: recordMistake,
       onBackToMap: renderMap,
       onComplete: (sortRes) => runTag(sortRes),
     });
@@ -1834,12 +2014,20 @@ profileModalRoot.addEventListener('click', (event) => {
   }
 });
 
+troubleModalRoot.addEventListener('click', (event) => {
+  if (event.target === troubleModalRoot) {
+    closeTroubleModal();
+  }
+});
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (!ruleModalRoot.classList.contains('hidden')) {
       closeRuleModal();
     } else if (!profileModalRoot.classList.contains('hidden')) {
       closeProfileModal();
+    } else if (!troubleModalRoot.classList.contains('hidden')) {
+      closeTroubleModal();
     }
   }
 });
@@ -1853,6 +2041,10 @@ resetProgressBtn.addEventListener('click', () => {
     resetProgressBtn.textContent = 'Reset Progress';
     profile.completedRealms = {};
     profile.realmAttempts = {};
+    profile.completedCheckpoints = {};
+    profile.checkpointAttempts = {};
+    profile.mistakeLog = [];
+    profile.dailyDrill = { lastCompletedDate: null, streak: 0, totalCompleted: 0, bestAccuracy: 0 };
     profile.mixedReview = { bestAccuracy: 0, completedCount: 0 };
     profile.keepChallenge = { bestAccuracy: 0, completedCount: 0 };
     saveState(state);

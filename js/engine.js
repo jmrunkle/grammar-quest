@@ -211,6 +211,8 @@ export function renderSortDrill(
     mistakeLimit = null,
     mistakesSoFar = 0,
     onPeekRule,
+    onMistake,
+    onItemResult,
     onComplete,
     onBackToMap,
     sound,
@@ -349,7 +351,12 @@ export function renderSortDrill(
 
         if (chosenId === item.answer) {
           advancing = true;
-          if (!hadMistake) firstTryCorrect += 1;
+          const isFirstTry = !hadMistake;
+          if (isFirstTry) firstTryCorrect += 1;
+          const itemPos = item.answer === 'not-noun' ? itemLesson.id : item.answer;
+          if (typeof onItemResult === 'function') {
+            onItemResult({ pos: itemPos, firstTry: isFirstTry, itemKey: item.word });
+          }
 
           bucketButtons.forEach((b) => {
             b.disabled = true;
@@ -381,6 +388,10 @@ export function renderSortDrill(
             hadMistake = true;
             mistakes += 1;
             missedItems.push(item);
+            const itemPos = item.answer === 'not-noun' ? itemLesson.id : item.answer;
+            if (typeof onMistake === 'function') {
+              onMistake({ pos: itemPos, mode: 'sort', itemKey: item.word });
+            }
             const budgetEl = container.querySelector('#mistake-budget-badge');
             if (budgetEl && typeof mistakeLimit === 'number') {
               const totalM = mistakesSoFar + mistakes;
@@ -442,6 +453,8 @@ export function renderTagDrill(
     finishLabel = 'Finish Quest →',
     onPeekRule,
     onItemChange,
+    onMistake,
+    onItemResult,
     onComplete,
     onBackToMap,
     sound,
@@ -606,9 +619,13 @@ export function renderTagDrill(
           foundBadge.textContent = `Found: ${foundSet.size} of ${targetCount}`;
 
           if (foundSet.size === targetCount) {
-            if (!hadMistake) firstTryCorrect += 1;
+            const isFirstTry = !hadMistake;
+            if (isFirstTry) firstTryCorrect += 1;
             totalTargets += targetCount;
             firstTryTargets += Math.max(0, targetCount - sentenceWrongTaps);
+            if (typeof onItemResult === 'function') {
+              onItemResult({ pos: item.lesson?.id, firstTry: isFirstTry, itemKey: item.sentence });
+            }
             sound.playFanfare();
             wordChips.forEach((otherChip) => {
               if (!otherChip.classList.contains('is-found')) {
@@ -638,6 +655,9 @@ export function renderTagDrill(
             hadMistake = true;
             mistakes += 1;
             missedItems.push(item);
+            if (typeof onMistake === 'function') {
+              onMistake({ pos: item.lesson?.id, mode: 'tag', itemKey: item.sentence });
+            }
             const budgetEl = container.querySelector('#mistake-budget-badge');
             if (budgetEl && typeof mistakeLimit === 'number') {
               const totalM = mistakesSoFar + mistakes;
@@ -699,6 +719,8 @@ export function renderSentenceDissectionDrill(
     finishLabel = "Claim Dragon's Keep Crown →",
     onPassChange,
     onPeekRule,
+    onMistake,
+    onPassResult,
     onComplete,
     onBackToMap,
     sound,
@@ -711,6 +733,9 @@ export function renderSentenceDissectionDrill(
   let itemIndex = 0;
   let totalPasses = 0;
   let firstTryPasses = 0;
+  let totalTargets = 0;
+  let firstTryTargets = 0;
+  const missedPosCounts = {};
   let advanceTimer = null;
   let disposed = false;
 
@@ -720,10 +745,12 @@ export function renderSentenceDissectionDrill(
 
     const item = items[itemIndex];
     const passes = item.passes;
+    const totalSentenceTargets = passes.reduce((sum, p) => sum + p.targets.length, 0);
     const labeledWords = new Map(); // wordIdx -> { label, accent }
     let passIndex = 0;
     let passFound = new Set();
     let passHadMistake = false;
+    let passWrongTaps = 0;
     let passLocked = false;
 
     const displayIndex = counterOffset + itemIndex;
@@ -788,7 +815,7 @@ export function renderSentenceDissectionDrill(
             <div class="dissect-round-bar">
               <span class="pill pill-lesson">Round ${passIndex + 1} of ${passes.length}</span>
               <span class="tag-found-badge" id="dissect-found-badge">Found: ${passFound.size} of ${currentPass.targets.length}</span>
-              <span class="pill pill-status-done">Labeled: ${labeledWords.size} / ${item.words.length}</span>
+              <span class="pill pill-status-done">Labeled: ${labeledWords.size} / ${totalSentenceTargets}</span>
             </div>
 
             <h2 class="drill-prompt">${escapeHtml(currentPass.prompt)}</h2>
@@ -802,7 +829,11 @@ export function renderSentenceDissectionDrill(
             </div>
 
             <div class="feedback-slot" id="dissect-feedback" aria-live="polite">
-              <p class="neutral-tip">Label every word in this sentence! Right now, find every <strong>${escapeHtml(currentPass.label.toUpperCase())}</strong>.</p>
+              <p class="neutral-tip">${
+                totalSentenceTargets === item.words.length
+                  ? `Label every word in this sentence! Right now, find every <strong>${escapeHtml(currentPass.label.toUpperCase())}</strong>.`
+                  : `Find each part of speech in order! Right now, tap every <strong>${escapeHtml(currentPass.label.toUpperCase())}</strong>.`
+              }</p>
             </div>
 
             <div class="tag-next-row hidden" id="dissect-next-row">
@@ -840,7 +871,7 @@ export function renderSentenceDissectionDrill(
           if (disposed) return;
           itemIndex += 1;
           if (itemIndex >= total) {
-            onComplete({ totalPasses, firstTryPasses });
+            onComplete({ totalPasses, firstTryPasses, totalTargets, firstTryTargets, missedPosCounts });
           } else {
             renderSentence();
           }
@@ -865,19 +896,35 @@ export function renderSentenceDissectionDrill(
 
             const labeledPill = container.querySelector('.pill-status-done');
             if (labeledPill) {
-              labeledPill.textContent = `Labeled: ${labeledWords.size} / ${item.words.length}`;
+              labeledPill.textContent = `Labeled: ${labeledWords.size} / ${totalSentenceTargets}`;
             }
 
             if (passFound.size === currentPass.targets.length) {
               passLocked = true;
               totalPasses += 1;
-              if (!passHadMistake) firstTryPasses += 1;
+              const passFirstTry = !passHadMistake;
+              if (passFirstTry) firstTryPasses += 1;
+              totalTargets += currentPass.targets.length;
+              firstTryTargets += Math.max(0, currentPass.targets.length - passWrongTaps);
+              if (typeof onPassResult === 'function') {
+                onPassResult({ pos: currentPass.posId, firstTry: passFirstTry });
+              }
 
               if (passIndex === passes.length - 1) {
                 sound.playFanfare();
+                container.querySelectorAll('.word-chip').forEach((otherChip) => {
+                  if (!otherChip.classList.contains('is-dissected')) {
+                    otherChip.disabled = true;
+                    otherChip.classList.add('is-muted-done');
+                  }
+                });
+                const doneText =
+                  labeledWords.size === item.words.length
+                    ? 'Hooray! Every word in this sentence is identified!'
+                    : 'Great job! Every target word in this sentence is identified!';
                 feedbackEl.innerHTML = `
                   <div class="success-box">
-                    Hooray! Every word in this sentence is identified!
+                    ${doneText}
                   </div>
                 `;
                 nextRow.classList.remove('hidden');
@@ -895,6 +942,7 @@ export function renderSentenceDissectionDrill(
                   passIndex += 1;
                   passFound = new Set();
                   passHadMistake = false;
+                  passWrongTaps = 0;
                   passLocked = false;
                   updatePassUI();
                 }, 700);
@@ -909,7 +957,18 @@ export function renderSentenceDissectionDrill(
               `;
             }
           } else {
-            passHadMistake = true;
+            passWrongTaps += 1;
+            if (!passHadMistake) {
+              passHadMistake = true;
+              missedPosCounts[currentPass.posId] = (missedPosCounts[currentPass.posId] || 0) + 1;
+              if (typeof onMistake === 'function') {
+                onMistake({
+                  pos: currentPass.posId,
+                  mode: 'dissect',
+                  itemKey: `${item.sentence}|${currentPass.posId}`,
+                });
+              }
+            }
             sound.playWrong();
             chip.classList.add('is-wrong');
             retriggerClass(chip, 'gentle-shake');
