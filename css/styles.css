@@ -1322,27 +1322,179 @@ button {
   padding: 36px 28px;
 }
 
-.victory-crest {
-  width: 122px;
-  height: 122px;
+.victory-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(232, 184, 91, 0.28) 0%, transparent 56%),
+    radial-gradient(circle at 18% 82%, rgba(46, 111, 64, 0.14) 0%, transparent 52%),
+    radial-gradient(circle at 82% 82%, rgba(200, 138, 43, 0.18) 0%, transparent 52%),
+    linear-gradient(180deg, #FFFDF5 0%, #FAF0CE 100%);
+  border: 3.5px solid #C88A2B;
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 4px rgba(232, 184, 91, 0.25),
+    0 12px 34px rgba(46, 111, 64, 0.18);
+}
+
+.victory-card > *:not(.victory-confetti) {
+  position: relative;
+  z-index: 2;
+}
+
+.victory-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  left: var(--x, 50%);
+  background: var(--color, #C88A2B);
+  opacity: 0;
+  animation: confettiBurst var(--dur, 2s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+}
+
+.confetti-piece.is-ribbon {
+  width: 9px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.confetti-piece.is-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.confetti-piece.is-star {
+  width: 14px;
+  height: 14px;
+  clip-path: polygon(50% 0%, 63% 35%, 100% 38%, 72% 62%, 81% 98%, 50% 78%, 19% 98%, 28% 62%, 0% 38%, 37% 35%);
+}
+
+.victory-pass-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0 auto 14px;
+  padding: 10px 24px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #2E6F40 0%, #21522F 100%);
+  border: 2.5px solid #E8B85B;
+  color: #FFFDF8;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 5px 16px rgba(33, 82, 47, 0.28), 0 0 18px rgba(232, 184, 91, 0.38);
+  animation: badgePop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.victory-pass-badge .btn-icon-slot {
+  width: 22px;
+  height: 22px;
+  color: #FBF0D3;
+}
+
+.victory-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 8px 18px rgba(200, 138, 43, 0.35));
+  gap: 18px;
+  margin: 6px auto 14px;
+}
+
+.victory-crest-wrap {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.victory-sunburst {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(232, 184, 91, 0.36) 0deg 14deg,
+    transparent 14deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 34%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 34%, transparent 72%);
+  animation: sunburstSpin 18s linear infinite;
+}
+
+.victory-crest {
+  position: relative;
+  z-index: 2;
+  width: 122px;
+  height: 122px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 18px rgba(200, 138, 43, 0.38));
+}
+
+.victory-dragon {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 12px rgba(44, 30, 20, 0.16));
+  animation: dragonCheer 1.4s ease-in-out infinite;
+}
+
+.victory-sparkle {
+  position: absolute;
+  color: #C88A2B;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(232, 184, 91, 0.7);
+  animation: sparkleTwinkle 1.6s ease-in-out infinite;
+}
+
+.victory-sparkle.sparkle-a {
+  top: 2px;
+  right: -2px;
+}
+
+.victory-sparkle.sparkle-b {
+  bottom: 10px;
+  left: -6px;
+  font-size: 0.95rem;
+  color: #2E6F40;
+  animation-delay: 0.55s;
 }
 
 .victory-stars {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin: 8px 0 18px;
+  gap: 10px;
+  margin: 10px 0 18px;
 }
 
 .star-slot {
-  width: 36px;
-  height: 36px;
+  width: 46px;
+  height: 46px;
   display: inline-flex;
+}
+
+.star-slot.is-earned {
+  filter: drop-shadow(0 4px 10px rgba(200, 138, 43, 0.45));
+  animation: starPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) var(--star-delay, 0s) both;
 }
 
 .star-slot.is-dim {
@@ -1358,11 +1510,30 @@ button {
 }
 
 .score-stat {
-  min-width: 150px;
+  min-width: 158px;
   padding: 14px 18px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 2px solid var(--border-warm);
+}
+
+.score-stat.is-pass {
+  background: #F1FAF3;
+  border-color: var(--forest-green);
+  box-shadow: 0 4px 12px rgba(46, 111, 64, 0.14);
+}
+
+.score-stat.is-pass .score-stat-num {
+  color: var(--forest-green-dark);
+}
+
+.score-stat.is-retry {
+  background: #F0F4FA;
+  border-color: var(--royal-blue);
+}
+
+.score-stat.is-retry .score-stat-num {
+  color: var(--royal-blue-dark);
 }
 
 .score-stat-num {
@@ -1390,6 +1561,38 @@ button {
   color: var(--ink);
   font-weight: 700;
   font-size: 1.04rem;
+}
+
+.unlock-banner.is-celebrate {
+  background: linear-gradient(135deg, #FBF0D3 0%, #E1F2E6 100%);
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(200, 138, 43, 0.22);
+}
+
+.retry-card {
+  background: linear-gradient(180deg, #FFFDF8 0%, #F4F1EA 100%);
+  border-color: var(--royal-blue);
+  box-shadow: var(--shadow-card), inset 0 0 0 4px rgba(43, 76, 126, 0.08);
+}
+
+.retry-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  padding: 7px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--royal-blue-soft);
+  border: 2px solid var(--royal-blue);
+  color: var(--royal-blue-dark);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.retry-card .victory-crest {
+  margin-bottom: 12px;
+  filter: drop-shadow(0 5px 12px rgba(44, 30, 20, 0.16));
 }
 
 .goal-banner {
@@ -1740,6 +1943,50 @@ button {
   100% { transform: scale(1); opacity: 1; }
 }
 
+@keyframes badgePop {
+  0% { transform: scale(0.72) translateY(-10px); opacity: 0; }
+  65% { transform: scale(1.06) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes starPop {
+  0% { transform: scale(0.3) rotate(-18deg); opacity: 0; }
+  70% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes sunburstSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dragonCheer {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { transform: scale(0.85); opacity: 0.65; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes confettiBurst {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 380px, 0) rotate(var(--rot, 240deg));
+    opacity: 0;
+  }
+}
+
 .gentle-shake {
   animation: gentleShake 0.42s ease-in-out;
 }
@@ -1753,6 +2000,9 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .victory-confetti {
+    display: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -1965,5 +2215,34 @@ button {
 
   .hint-box .btn {
     width: 100%;
+  }
+
+  .victory-pass-badge {
+    font-size: 0.94rem;
+    padding: 8px 16px;
+  }
+
+  .victory-stage {
+    gap: 10px;
+  }
+
+  .victory-crest-wrap {
+    width: 118px;
+    height: 118px;
+  }
+
+  .victory-crest {
+    width: 98px;
+    height: 98px;
+  }
+
+  .victory-dragon {
+    width: 78px;
+    height: 78px;
+  }
+
+  .star-slot {
+    width: 38px;
+    height: 38px;
   }
 }

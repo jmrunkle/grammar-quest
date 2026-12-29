@@ -108,6 +108,29 @@ export function createSoundFX(initialMuted = false, onMuteChange = () => {}) {
     }
   }
 
+  function playVictoryFanfare() {
+    if (muted) return;
+    try {
+      // Quick bright upward arpeggio
+      playTone(523.25, 0.0, 0.16, 'triangle', 0.11); // C5
+      playTone(659.25, 0.08, 0.16, 'triangle', 0.11); // E5
+      playTone(783.99, 0.16, 0.16, 'triangle', 0.11); // G5
+      playTone(1046.5, 0.24, 0.16, 'triangle', 0.12); // C6
+
+      // Brief triumph pickup
+      playTone(783.99, 0.42, 0.14, 'triangle', 0.11); // G5
+
+      // Sustained warm C-major victory chord + sparkling overtone
+      playTone(523.25, 0.56, 0.65, 'triangle', 0.09); // C5
+      playTone(659.25, 0.56, 0.65, 'sine', 0.08); // E5
+      playTone(783.99, 0.56, 0.65, 'triangle', 0.08); // G5
+      playTone(1046.5, 0.56, 0.72, 'triangle', 0.12); // C6
+      playTone(1318.51, 0.64, 0.55, 'sine', 0.06); // E6 sparkle
+    } catch {
+      // Ignore audio failures in restricted browsers.
+    }
+  }
+
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
     onMuteChange(muted);
@@ -122,7 +145,7 @@ export function createSoundFX(initialMuted = false, onMuteChange = () => {}) {
     return muted;
   }
 
-  return { playCorrect, playWrong, playFanfare, isMuted, setMuted, toggleMute };
+  return { playCorrect, playWrong, playFanfare, playVictoryFanfare, isMuted, setMuted, toggleMute };
 }
 
 /**

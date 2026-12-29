@@ -1738,6 +1738,25 @@ function startQuickReview(lesson, missedSort = [], missedTag = []) {
   });
 }
 
+function buildVictoryConfetti() {
+  const colors = ['#C88A2B', '#E8B85B', '#2E6F40', '#37834C', '#2B4C7E', '#B83B2A', '#FFFDF5'];
+  const shapes = ['is-ribbon', 'is-star', 'is-dot'];
+  const pieces = [];
+  for (let i = 0; i < 24; i += 1) {
+    const x = 4 + ((i * 37) % 93);
+    const delay = ((i * 7) % 12) * 0.05;
+    const dur = 1.6 + ((i * 5) % 10) * 0.1;
+    const drift = ((i * 19) % 91) - 45;
+    const rot = (i % 2 === 0 ? 1 : -1) * (180 + ((i * 43) % 260));
+    const color = colors[i % colors.length];
+    const shape = shapes[i % shapes.length];
+    pieces.push(
+      `<span class="confetti-piece ${shape}" style="--x:${x}%; --delay:${delay.toFixed(2)}s; --dur:${dur.toFixed(2)}s; --drift:${drift}px; --rot:${rot}deg; --color:${color};"></span>`
+    );
+  }
+  return pieces.join('');
+}
+
 function renderNeedsReview({
   lesson,
   firstTryCorrect,
@@ -1764,7 +1783,8 @@ function renderNeedsReview({
 
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(lesson.accent || 'royal-blue')}">
-      <section class="scroll-card center-card">
+      <section class="scroll-card center-card retry-card">
+        <div class="retry-status-badge">Not Passed Yet — Almost There!</div>
         <div class="victory-crest" aria-hidden="true">${ICONS.scroll}</div>
         <div class="scroll-kicker">${escapeHtml(kicker)}</div>
         <h1 class="scroll-title">${escapeHtml(heading)}</h1>
@@ -1774,7 +1794,7 @@ function renderNeedsReview({
             <div class="score-stat-num">${firstTryCorrect} / ${total}</div>
             <div class="score-stat-label">First-Try Answers</div>
           </div>
-          <div class="score-stat">
+          <div class="score-stat is-retry">
             <div class="score-stat-num">${accuracy}%</div>
             <div class="score-stat-label">Goal: ${PASS_THRESHOLD}%</div>
           </div>
@@ -1915,12 +1935,35 @@ function renderVictory({
   clearActiveView();
   closeRuleModal();
   setHeaderRuleButton(false, null);
-  sound.playFanfare();
+  sound.playVictoryFanfare();
 
   const stars = accuracy >= 85 ? 3 : accuracy >= 60 ? 2 : 1;
   const starsMarkup = [1, 2, 3]
-    .map((n) => `<span class="star-slot ${n <= stars ? '' : 'is-dim'}" aria-hidden="true">${ICONS.star}</span>`)
+    .map(
+      (n) =>
+        `<span class="star-slot ${n <= stars ? 'is-earned' : 'is-dim'}" style="--star-delay: ${((n - 1) * 0.18).toFixed(2)}s;" aria-hidden="true">${ICONS.star}</span>`
+    )
     .join('');
+
+  const passBadgeText = isCheckpoint
+    ? 'YOU PASSED! GATE UNLOCKED!'
+    : isDailyDrill
+      ? 'DAILY DRILL COMPLETE!'
+      : isKeepFinale
+        ? 'VICTORY! GRAND CHAMPION!'
+        : isMixedReview
+          ? 'BRIDGE CROSSED!'
+          : 'YOU PASSED!';
+
+  const passBadgeIcon = isKeepFinale || isMixedReview ? ICONS.star : ICONS.check;
+
+  const accuracyLabel = isCheckpoint
+    ? `Passed! (Needed ${PASS_THRESHOLD}%)`
+    : !isDailyDrill && !isKeepFinale && !isMixedReview
+      ? viaQuickReview
+        ? 'Passed Quick Review!'
+        : `Passed! (Needed ${PASS_THRESHOLD}%)`
+      : 'First-Try Accuracy';
 
   const unlockLines = [];
   if (newlyUnlockedCheckpoint) {
@@ -1941,7 +1984,7 @@ function renderVictory({
 
   const unlockBanner =
     unlockLines.length > 0
-      ? `<div class="unlock-banner">${unlockLines.map(escapeHtml).join('<br>')}</div>`
+      ? `<div class="unlock-banner is-celebrate">${unlockLines.map(escapeHtml).join('<br>')}</div>`
       : '';
 
   const title = isCheckpoint
@@ -1967,8 +2010,25 @@ function renderVictory({
 
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(isCheckpoint ? checkpoint.accent || 'gold' : isDailyDrill || isKeepFinale || isMixedReview ? 'gold' : lesson.accent || 'gold')}">
-      <section class="scroll-card center-card">
-        <div class="victory-crest shield-pop" aria-hidden="true">${isCheckpoint ? ICONS.gate : isDailyDrill ? ICONS.flame : isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
+      <section class="scroll-card center-card victory-card">
+        <div class="victory-confetti" aria-hidden="true">${buildVictoryConfetti()}</div>
+        <div class="victory-pass-badge">
+          <span class="btn-icon-slot" aria-hidden="true">${passBadgeIcon}</span>
+          <span>${escapeHtml(passBadgeText)}</span>
+        </div>
+
+        <div class="victory-stage">
+          <div class="victory-crest-wrap">
+            <div class="victory-sunburst" aria-hidden="true"></div>
+            <div class="victory-crest shield-pop" aria-hidden="true">${isCheckpoint ? ICONS.gate : isDailyDrill ? ICONS.flame : isKeepFinale ? ICONS.crown : isMixedReview ? ICONS.gem : renderRealmShield(lesson, { earned: true })}</div>
+          </div>
+          <div class="victory-dragon" aria-hidden="true">
+            ${ICONS.dragon}
+            <span class="victory-sparkle sparkle-a">✦</span>
+            <span class="victory-sparkle sparkle-b">★</span>
+          </div>
+        </div>
+
         <div class="scroll-kicker">${isCheckpoint ? `${escapeHtml(checkpoint.kicker || 'Checkpoint')} Passed` : isDailyDrill ? 'Daily Practice Complete' : isKeepFinale ? 'Grand Mastery Complete' : isMixedReview ? 'Mixed Review Complete' : `${escapeHtml(lesson.realmName)} Complete`}</div>
         <h1 class="scroll-title">${escapeHtml(title)}</h1>
         <p class="rule-summary">${escapeHtml(subtitle)}</p>
@@ -1978,20 +2038,20 @@ function renderVictory({
         </div>
 
         <div class="score-pill-row">
-          <div class="score-stat">
+          <div class="score-stat is-pass">
             <div class="score-stat-num">${firstTryCorrect} / ${total}</div>
             <div class="score-stat-label">${isCheckpoint || isDailyDrill || isKeepFinale ? 'First-Try Targets' : 'First-Try Answers'}</div>
           </div>
-          <div class="score-stat">
+          <div class="score-stat is-pass">
             <div class="score-stat-num">${accuracy}%</div>
-            <div class="score-stat-label">First-Try Accuracy</div>
+            <div class="score-stat-label">${escapeHtml(accuracyLabel)}</div>
           </div>
         </div>
 
         ${unlockBanner}
 
         <div class="center-actions">
-          <button type="button" class="btn btn-primary btn-lg" id="victory-map-btn">Return to Map</button>
+          <button type="button" class="btn btn-forest btn-lg" id="victory-map-btn">Return to Map</button>
           <button type="button" class="btn btn-gold btn-lg" id="victory-replay-btn">
             ${isCheckpoint ? 'Replay Gate' : isDailyDrill ? 'Drill Again' : isKeepFinale ? 'Play Keep Again' : isMixedReview ? 'Cross Again' : 'Play Again'}
           </button>
@@ -2127,7 +2187,8 @@ function renderCheckpointRetry(cp, res, accuracy, lessonsById) {
 
   appRoot.innerHTML = `
     <div class="view-stack" data-accent="${escapeHtml(cp.accent || 'royal-blue')}">
-      <section class="scroll-card center-card">
+      <section class="scroll-card center-card retry-card">
+        <div class="retry-status-badge">Gate Still Closed — Try Again!</div>
         <div class="victory-crest" aria-hidden="true">${ICONS.gate}</div>
         <div class="scroll-kicker">${escapeHtml(cp.kicker || 'Checkpoint')} • Mandatory Gate</div>
         <h1 class="scroll-title">Gate Remains Closed — Try Again!</h1>
@@ -2137,7 +2198,7 @@ function renderCheckpointRetry(cp, res, accuracy, lessonsById) {
             <div class="score-stat-num">${res.firstTryTargets} / ${res.totalTargets}</div>
             <div class="score-stat-label">First-Try Targets</div>
           </div>
-          <div class="score-stat">
+          <div class="score-stat is-retry">
             <div class="score-stat-num">${accuracy}%</div>
             <div class="score-stat-label">Need: ${PASS_THRESHOLD}%</div>
           </div>
